@@ -1,0 +1,159 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142e40"><title>Mi Préstamo</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172c3a;background:#edf2f5;font-synthesis:none;--navy:#142e40;--blue:#225c91;--light:#e8f2fb;--yellow:#fff6d5;--line:#d7e1e8;--green:#167855}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #6ca8d9;outline-offset:2px}header{background:var(--navy);color:#fff;padding:20px 20px 18px}header>div{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px}header .logo{width:42px;height:42px;border:1px solid #7294ad;border-radius:12px;display:grid;place-items:center;font-size:24px;font-weight:700}header h1{font-size:21px;margin:0;letter-spacing:-.4px}header small{color:#b9ccda;font-size:13px}main{max-width:760px;margin:auto;padding:18px 16px 108px}section[hidden]{display:none!important}h2{font-size:18px;letter-spacing:-.35px;margin:22px 0 10px}h3{font-size:15px;margin:0 0 10px}p{margin:0} .hero{background:linear-gradient(145deg,#173748,#255472);color:white;border-radius:20px;padding:21px 20px;box-shadow:0 8px 22px #17374818}.hero label{color:#c4dce9;font-size:14px}.balance{font-size:clamp(34px,9vw,48px);font-weight:750;letter-spacing:-2px;margin:4px 0 14px;font-variant-numeric:tabular-nums}.progress{height:8px;background:#ffffff30;border-radius:10px;overflow:hidden}.progress>div{background:#7bd7ae;height:100%;width:0;border-radius:10px}.hero-foot{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#d5e7f2;margin-top:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.tile,.card{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 3px 10px #182e4010;min-width:0}.tile{background:var(--light)}.tile span,.muted{font-size:13px;color:#536a7c}.tile b{display:block;font-size:clamp(19px,5vw,25px);margin-top:3px;letter-spacing:-.6px;overflow-wrap:anywhere}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row+.row{margin-top:12px}.card+.card{margin-top:10px}.primary,.secondary,.danger,.chip{border:0;border-radius:11px;min-height:44px;padding:11px 15px;font-weight:650}.primary{background:var(--blue);color:white}.secondary{background:#e8eef3;color:#22445d}.danger{background:#f9e7e7;color:#a33131}.full{width:100%;margin-top:13px}.chip{min-height:40px;background:#eef3f7;color:#23435d;border:1px solid #dce4ea}.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.chip.selected{background:#d5e7f8;border-color:#6797c3}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:14px;font-weight:650}.field input{background:var(--yellow);color:#213644;border:1px solid #e5d7a3;border-radius:10px;padding:12px;min-height:46px;width:100%;min-width:0;font-size:16px}.note{font-size:13px;line-height:1.5;color:#597082;margin-top:9px}.result{background:var(--light);border-radius:10px;padding:12px;margin-top:14px}.result strong{font-size:20px}.line{height:1px;background:#d7e2eb;margin:12px 0}.status{font-size:13px;font-weight:650;color:var(--green)}.warn{color:#9a5613;font-size:13px;margin-top:8px}.history{display:grid;gap:9px}.payment{background:#fff;border:1px solid var(--line);border-left:4px solid #489775;border-radius:12px;padding:12px}.payment.auto{border-left-color:#c68a35}.payment .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;background:var(--light);padding:9px;border-radius:8px}.mini span{font-size:12px;color:#506777;display:block}.mini b{font-size:14px;overflow-wrap:anywhere}.payment button{border:0;background:#e8eef3;border-radius:8px;padding:8px;color:#25516e;min-height:36px}.detail{font-size:15px;font-weight:650}.empty{text-align:center;padding:25px 12px;color:#536a7c;background:white;border:1px dashed var(--line);border-radius:12px}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:7px 12px max(7px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5;gap:8px}.nav button{flex:1;max-width:240px;border:0;background:white;border-radius:12px;padding:8px 5px;color:#627586;font-weight:650;font-size:13px;display:grid;place-items:center;gap:3px;min-height:58px}.nav button.active{background:#e1edf7;color:#1b557d}.nav .icon{font-size:22px;line-height:1}.ref-grid{display:grid;gap:8px}.reference{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.reference:last-child{border-bottom:0}.reference span:last-child{text-align:right}.foot{text-align:center;font-size:12px;color:#60798a;margin-top:20px}.notice{padding:10px 12px;border-radius:9px;background:#fdf1d9;color:#775014;font-size:13px;margin-top:10px}.notice:empty{display:none}details summary{font-weight:650;cursor:pointer;padding:3px 0}dialog{border:0;border-radius:16px;box-shadow:0 10px 45px #142e4055;max-width:min(92vw,410px);width:100%;padding:20px;color:inherit}dialog::backdrop{background:#132d4077}@media(min-width:600px){main{padding-top:24px}.hero{padding:27px}.grid{grid-template-columns:repeat(4,1fr)}.hero .balance{font-size:47px}.formgrid{gap:16px}}@media(max-width:360px){main{padding-inline:10px}.tile,.card{padding:11px}.mini b{font-size:12px}}
+[hidden]{display:none!important}</style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body><header><div><div class="logo">$</div><div><h1>Mi Préstamo</h1><small>Control personal · USD · AUTH LAB 2</small></div></div></header>
+<main><section id="loginPanel" class="card" style="margin-bottom:10px"><h2 style="margin:0 0 8px">Acceso privado</h2><p class="muted" style="margin:0 0 16px">Ingresa con tu cuenta de Google autorizada.</p><div id="googleSign"></div><button class="secondary full" id="connect" hidden style="margin:10px 0 0">Reintentar conexión</button></section><button class="secondary full" id="logout" hidden>Cerrar sesión</button><p class="note" id="syncStatus" role="status" style="margin:0 0 10px">Cargando…</p><p style="background:#fff6d5;border:1px solid #ead99d;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px"><strong>PRUEBA API</strong> · Solo para una hoja independiente de prueba. No conecta con producción.</p><div id="privateApp" hidden><section id="home">
+<div class="hero"><label>Saldo total con intereses</label><div class="balance" id="bal">$20,000.00</div><div class="progress"><div id="bar"></div></div><div class="hero-foot"><span id="percent">0% de capital pagado</span><span id="rateLabel">3.75% anual</span></div></div>
+<div class="grid"><div class="tile"><span>Total pagado</span><b id="paid">$0.00</b></div><div class="tile"><span>Capital pagado</span><b id="capital">$0.00</b></div><div class="tile"><span>Interés acumulado</span><b id="interest">$0.00</b></div><div class="tile"><span>Meses registrados</span><b id="months">0</b></div></div><div class="card" style="margin-top:10px"><div class="row"><span>Capital pendiente</span><b id="principal"></b></div><div class="row"><span>Interés pendiente</span><b id="pendingInterest"></b></div><div class="row"><span class="muted">Interés pagado</span><b id="interestPaid"></b></div><p class="note" id="cutoff"></p></div><p class="notice" id="unpaid"></p>
+<button class="primary full" id="new">＋ Registrar pago</button>
+<h2>¿Cuánto falta?</h2><div class="card"><div class="row"><div><h3>Pago mensual estimado</h3><span class="muted" id="estimateLabel"></span></div><strong class="detail" id="estimateMonths"></strong></div><div class="row"><span class="muted">Interés futuro estimado</span><b id="estimateInterest"></b></div><div class="line"></div><div class="row"><div><h3>Con tu último pago</h3><span class="muted" id="lastLabel"></span></div><b id="lastMonths"></b></div><div class="row"><span class="muted">Interés futuro estimado</span><b id="lastInterest"></b></div></div>
+</section>
+<section id="payments" hidden><h2 style="margin-top:0">Pagos de prueba</h2><div class="card"><h3 id="formTitle">Registrar pago mensual</h3><form id="payForm"><div class="formgrid"><div class="field"><label for="payDate">Fecha</label><input id="payDate" type="date" required></div><div class="field"><label for="payAmount">Pago (USD)</label><input id="payAmount" type="number" min="0" max="100000000" step=".01" inputmode="decimal" placeholder="300.00" required></div></div><div class="result" id="payPreview">Introduce el pago para ver el cálculo.</div><p class="notice" id="payError"></p><button class="primary full" type="submit" id="savePay">Guardar pago</button><button class="secondary full" type="button" id="cancelEdit" hidden>Cancelar edición</button></form><p class="note">Un registro por mes. Los pagos reducen primero el capital. Puedes registrar $0 si no pagaste; los meses intermedios sin registro aparecen como sin pago. Editar un pago recalcula el historial.</p></div><h2>Historial <span class="muted" id="historyCount"></span></h2><div id="history" class="history"></div><button class="secondary full" id="exportCsv">Exportar historial CSV</button></section>
+<section id="settings" hidden><h2 style="margin-top:0">Datos del préstamo</h2><div class="card"><form id="settingsForm"><div class="formgrid"><div class="field"><label for="initial">Monto inicial (USD)</label><input id="initial" type="number" min=".01" max="100000000" step=".01" inputmode="decimal" required></div><div class="field"><label for="annual">Tasa anual (%)</label><input id="annual" type="number" min="0" max="100" step=".001" inputmode="decimal" required></div><div class="field"><label for="start">Fecha de inicio</label><input id="start" type="date"></div><div class="field"><label for="estimated">Pago estimado (USD)</label><input id="estimated" type="number" min=".01" max="100000000" step=".01" inputmode="decimal" required></div></div><p class="note">La tasa se aplica retroactivamente a todos los meses registrados. Puedes usar 0% y asignar después cualquier porcentaje sin cambiar las fechas ni las cantidades pagadas.</p><p class="notice" id="settingsError"></p><button class="primary full" type="submit">Guardar cambios</button></form></div><h2>Respaldo de datos</h2><div class="card"><p>Esta prueba guarda datos en una hoja de prueba de Google. No importes respaldos de producción.</p><button id="backup" class="secondary full">Descargar respaldo</button><button id="restore" class="secondary full" hidden>Restaurar respaldo</button><input id="file" type="file" accept="application/json,.json" hidden><p class="notice" id="backupError"></p></div><h2>Cómo se calcula</h2><div class="card"><p>Interés mensual = capital pendiente al inicio del mes × tasa anual ÷ 12.</p><p class="note">Cada registro representa un mes completo, sin cálculo diario. Se conserva precisión interna y se muestran dos decimales. Los pagos se aplican primero al capital y, cuando se liquida, al interés pendiente. El interés se mantiene separado, sin capitalizar. El excedente después de liquidar se muestra como no aplicado. Confirma que estas reglas coincidan con el acuerdo privado.</p></div></section>
+</div><div class="foot">Designed by Oscar Gomez · 2026</div></main>
+<nav id="privateNav" hidden class="nav" aria-label="Navegación"><button data-tab="home" class="active"><span class="icon">⌂</span>Resumen</button><button data-tab="payments"><span class="icon">≡</span>Pagos</button><button data-tab="settings"><span class="icon">⚙</span>Ajustes</button></nav>
+<script>
+(function(root){
+const eps=1e-8;
+// Payments first reduce principal; any excess pays accrued simple interest.
+function apply(principal, accrued, payment, annual){
+  const interest=principal*annual/1200;
+  const due=accrued+interest;
+  const capital=Math.min(principal,payment);
+  const interestPaid=Math.min(due,Math.max(0,payment-capital));
+  const paid=capital+interestPaid;
+  return {principal:Math.max(0,principal-capital),accrued:Math.max(0,due-interestPaid),interest,interestPaid,capital,paid,extra:Math.max(0,payment-paid)};
+}
+const monthIndex=d=>Number(d.slice(0,4))*12+Number(d.slice(5,7))-1;
+const monthDate=i=>String(Math.floor(i/12)).padStart(4,'0')+'-'+String(i%12+1).padStart(2,'0')+'-01';
+function ledger(s){
+  let principal=s.amount,accrued=0,total=0,interestPaid=0,interestGenerated=0,capital=0,extra=0,rows=[],lastMonth=null;
+  const records=[...s.payments].sort((a,b)=>a.date.localeCompare(b.date));
+  function record(p,auto=false){
+    if(auto&&principal+accrued<eps)return;
+    const before=principal, r=apply(principal,accrued,p.amount,s.rate);
+    principal=r.principal;accrued=r.accrued;total+=p.amount;interestPaid+=r.interestPaid;interestGenerated+=r.interest;capital+=r.capital;extra+=r.extra;
+    rows.push({...p,...r,rate:s.rate,before,auto,balance:principal+accrued,total,interestTotal:interestGenerated,interestPaidTotal:interestPaid});
+  }
+  for(const p of records){
+    const m=monthIndex(p.date);
+    const previous=lastMonth===null&&s.start?monthIndex(s.start):lastMonth;
+    if(previous!==null) for(let i=previous+1;i<m;i++) record({date:monthDate(i),amount:0},true);
+    record(p);lastMonth=m;
+  }
+  return {principal,accrued,balance:principal+accrued,total,interestPaid,interestGenerated,capital,extra,rows,last:records.at(-1)};
+}
+function projection(principal,accrued,annual,payment){
+  if(principal+accrued<eps)return {months:0,interest:0,total:0,last:0};
+  if(!(payment>0))return null;
+  let months=0,interest=0,total=0,last=0;
+  while(principal+accrued>eps&&months<12000){
+    const r=apply(principal,accrued,payment,annual);
+    principal=r.principal;accrued=r.accrued;interest+=r.interest;total+=r.paid;last=r.paid;months++;
+  }
+  return principal+accrued>eps?null:{months,interest,total,last};
+}
+const api={apply,ledger,projection,monthIndex};if(typeof module!=='undefined')module.exports=api;else root.Loan=api;
+})(globalThis);
+
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id), key='mi-prestamo-v1';
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Math.abs(n)<1e-8?0:n);
+const num=(id)=>Number($(id).value), set=(id,v)=>$(id).textContent=v;
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const dateFmt=d=>new Date(d+'T12:00:00').toLocaleDateString('es-US',{day:'numeric',month:'short',year:'numeric'});
+const defaults=()=>({amount:20000,rate:3.75,start:'',estimate:500,payments:[]});
+let state=defaults(),editing=null;
+function valid(s){return s&&typeof s.amount==='number'&&s.amount>0&&s.amount<=1e8&&Number.isFinite(s.rate)&&s.rate>=0&&s.rate<=100&&Number.isFinite(s.estimate)&&s.estimate>0&&s.estimate<=1e8&&(s.start===''||validDate(s.start))&&Array.isArray(s.payments)&&s.payments.length<=12000&&s.payments.every(p=>typeof p.id==='string'&&validDate(p.date)&&(!s.start||p.date>=s.start)&&Number.isFinite(p.amount)&&p.amount>=0&&p.amount<=1e8)&&new Set(s.payments.map(p=>p.date.slice(0,7))).size===s.payments.length&&new Set(s.payments.map(p=>p.id)).size===s.payments.length;}
+function validDate(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+'T12:00:00').getTime())&&d.slice(0,4)>='1900'&&d.slice(0,4)<='2200';}
+let revision=null,busy=false;
+// Public client identifier and separate TEST ONLY endpoint. No secret.
+const config={clientId:'487539299560-00845e4kc05c6i4l9epa28lqthau3sgd.apps.googleusercontent.com',endpoint:'https://script.google.com/macros/s/AKfycbzCJikrQbBwZz2q_Wcaxnk9jhngxXWRlg99pNvKvXxFcb4svbWWkdR1QCruRSUxFbSL6A/exec'};
+let session='',expiry=0,loginEpoch=0,expiryTimer=0;
+const returnKey='og-mi-prestamo-auth-lab2-returning';
+function returning(){try{return localStorage.getItem(returnKey)==='yes'}catch{return false}}
+function remember(on){try{if(on)localStorage.setItem(returnKey,'yes');else localStorage.removeItem(returnKey)}catch{}}
+function checkExpiry(){if(session&&Date.now()>=expiry)clearSession('Sesión vencida. Vuelve a ingresar.');}
+function scheduleExpiry(){clearTimeout(expiryTimer);expiryTimer=setTimeout(checkExpiry,Math.max(0,expiry-Date.now()+50));}
+document.addEventListener('visibilitychange',checkExpiry);window.addEventListener('pageshow',checkExpiry);
+function configured(){return /^https:\/\/script\.google\.com\/macros\/s\/[-_A-Za-z0-9]+\/exec$/.test(config.endpoint);}
+async function request(action,fields={}){
+  if(!configured())throw Error('Falta conectar el backend independiente de pruebas.');
+  const response=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields}),cache:'no-store',credentials:'omit'});
+  if(!response.ok)throw Error('Error de conexión.');
+  const result=await response.json();
+  if(!result.ok)throw Error(result.error||'Solicitud rechazada');
+  return result;
+}
+function clearSession(message){
+  loginEpoch++; clearTimeout(expiryTimer);session=''; expiry=0;revision=null;state=defaults();editing=null;busy=false;
+  window.google?.accounts?.id?.cancel();$('loginPanel').hidden=false;
+  $('privateApp').hidden=true;$('privateNav').hidden=true;$('logout').hidden=true;$('connect').hidden=false;
+  $('googleSign').replaceChildren();$('history').replaceChildren();set('syncStatus',message);
+  $('connect').disabled=false;
+}
+async function authenticate(){
+  if(!window.google?.accounts?.id)throw Error('Google no está disponible. Recarga e intenta de nuevo.');
+  const allowAuto=returning(),epoch=++loginEpoch, {nonce}=await request('challenge');
+  let pending=false;
+  setTimeout(()=>{if(epoch===loginEpoch&&!pending&&!session)clearSession('La solicitud de acceso venció. Reintenta para generar una nueva.');},170000);
+  google.accounts.id.initialize({client_id:config.clientId,nonce,auto_select:allowAuto,itp_support:false,callback:async r=>{
+    if(epoch!==loginEpoch||pending)return;
+    pending=true;
+    try{
+      const result=await request('login',{nonce,credential:r.credential});
+      if(epoch!==loginEpoch)return;
+      session=result.session;expiry=Date.now()+result.expiresIn*1000;scheduleExpiry();
+      await boot();
+      if(epoch!==loginEpoch||!session||revision===null)return;
+      remember(true);$('loginPanel').hidden=true;
+      $('privateApp').hidden=false;$('privateNav').hidden=false;$('logout').hidden=false;$('connect').hidden=true;$('googleSign').replaceChildren();
+    }catch(e){clearSession('No se pudo iniciar sesión: '+e.message);}
+  }});
+  $('googleSign').replaceChildren();
+  google.accounts.id.renderButton($('googleSign'),{theme:'outline',size:'large',text:'signin_with'});
+  $('connect').hidden=true;
+  set('syncStatus','Selecciona tu cuenta autorizada.');
+  if(allowAuto){try{google.accounts.id.prompt()}catch{/* El botón manual permanece disponible. */}}
+}
+async function rpc(name,...args){
+  if(!session||Date.now()>=expiry){clearSession('Sesión vencida. Vuelve a ingresar.');throw Error('Unauthorized');}
+  try{
+    if(name==='getState')return await request(name,{session});
+    if(name==='saveState')return await request(name,{session,state:args[0],expected:args[1]});
+    throw Error('Invalid request');
+  }catch(e){if(e.message==='Unauthorized')clearSession('Sesión vencida o no autorizada.');throw e;}
+}
+function busyUI(on){busy=on;document.querySelectorAll('#privateApp button,#privateApp input,#privateNav button,#logout').forEach(x=>x.disabled=on);if(session)set('syncStatus',on?'Sincronizando…':'Conectado a la hoja de prueba');}
+async function save(s){if(busy||revision===null)return false;busyUI(true);try{const r=await rpc('saveState',s,revision);state=r.state;revision=r.revision;return true}catch(e){alert('No se guardó: '+(e.message||e));return false}finally{busyUI(false)}}
+async function boot(){busyUI(true);try{const r=await rpc('getState');if(!valid(r.state))throw Error('Datos inválidos');state=r.state;revision=r.revision;busyUI(false);resetPay();home();}catch(e){clearSession('No se cargó el préstamo: '+e.message);}}
+const L=()=>Loan.ledger(state);const months=p=>p?p.months+' '+(p.months===1?'mes':'meses'):'No liquida';
+function proje(l,p){return Loan.projection(l.principal,l.accrued,state.rate,p)}
+function home(){let l=L();set('bal',money(l.balance));set('paid',money(l.total));set('interest',money(l.interestGenerated));set('principal',money(l.principal));set('pendingInterest',money(l.accrued));set('interestPaid',money(l.interestPaid));set('cutoff',l.last?'Intereses calculados hasta el mes de '+dateFmt(l.last.date)+'.':'Sin meses registrados.');set('capital',money(l.capital));set('months',state.payments.length);let pct=Math.min(100,l.capital/state.amount*100);$('bar').style.width=pct+'%';set('percent',pct.toFixed(1)+'% de capital pagado');set('rateLabel',state.rate.toLocaleString('en-US')+'% anual');set('unpaid',l.extra>1e-8?'Pagos excedentes no aplicados: '+money(l.extra):'');let est=proje(l,state.estimate),last=l.last?proje(l,l.last.amount):null;set('estimateLabel',money(state.estimate)+' / mes');set('estimateMonths',months(est));set('estimateInterest',est?money(est.interest):'—');set('lastLabel',l.last?money(l.last.amount)+' / mes':'Sin pagos todavía');set('lastMonths',l.last?months(last):'—');set('lastInterest',last?money(last.interest):'—');}
+function tab(name){for(const id of ['home','payments','settings'])$(id).hidden=id!==name;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));window.scrollTo(0,0);if(name==='home')home();if(name==='payments'){history();preview()}if(name==='settings')settings()}
+function settings(){$('initial').value=state.amount;$('annual').value=state.rate;$('start').value=state.start;$('estimated').value=state.estimate;set('settingsError','')}
+function resetPay(){editing=null;$('payDate').value=today();$('payAmount').value='';set('formTitle','Registrar pago mensual');set('savePay','Guardar pago');$('cancelEdit').hidden=true;set('payError','');preview()}
+function candidate(){return {id:editing||'preview',date:$('payDate').value,amount:num('payAmount')}}
+function candidateError(p){if(!validDate(p.date)||$('payAmount').value===''||!Number.isFinite(p.amount)||p.amount<0||p.amount>1e8)return 'Completa la fecha y el pago correctamente.';if(state.start&&p.date<state.start)return 'La fecha no puede ser anterior al inicio del préstamo.';if(state.payments.some(x=>x.id!==editing&&x.date.slice(0,7)===p.date.slice(0,7)))return 'Ya existe un pago en ese mes. Edítalo en el historial.';return ''}
+function preview(){let p=candidate(),e=candidateError(p);if(e){set('payPreview','Introduce un pago y una fecha válidos.');return}let l=Loan.ledger({...state,payments:[...state.payments.filter(x=>x.id!==editing),p]}),r=l.rows.find(x=>x.id===p.id);set('payPreview',r?'Interés del mes: '+money(r.interest)+' · Abono a capital: '+money(r.capital)+' · Capital pendiente: '+money(r.principal)+' · Interés pendiente: '+money(r.accrued)+(r.extra>1e-8?' · Excedente: '+money(r.extra):''):'El préstamo ya está liquidado antes de esa fecha.')}
+function history(){const l=L();set('historyCount','· '+state.payments.length);$('history').replaceChildren();if(!l.rows.length){let d=document.createElement('div');d.className='empty';d.textContent='Aún no hay pagos registrados.';$('history').append(d);return}for(const r of [...l.rows].reverse()){let d=document.createElement('article');d.className='payment'+(r.auto?' auto':'');const row=document.createElement('div');row.className='row';const info=document.createElement('div');let t=document.createElement('b');t.textContent=r.auto?'Mes sin pago · '+dateFmt(r.date):dateFmt(r.date);info.append(t);let sm=document.createElement('div');sm.className='muted';sm.textContent=r.rate+'% anual'+(r.extra>1e-8?' · Excedente '+money(r.extra):'');info.append(sm);row.append(info);let amt=document.createElement('strong');amt.textContent=money(r.amount);row.append(amt);d.append(row);let mini=document.createElement('div');mini.className='mini';for(const [label,value] of [['Interés del mes',r.interest],['Capital',r.capital],['Capital pendiente',r.principal],['Total pagado',r.total],['Interés acumulado',r.interestTotal],['Interés pendiente',r.accrued]]){let c=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent=money(value);c.append(a,b);mini.append(c)}d.append(mini);if(!r.auto){let a=document.createElement('div');a.className='row';a.style.marginTop='9px';let edit=document.createElement('button');edit.textContent='Editar';edit.onclick=()=>{editing=r.id;$('payDate').value=r.date;$('payAmount').value=r.amount;set('formTitle','Editar pago');set('savePay','Guardar corrección');$('cancelEdit').hidden=false;set('payError','');preview();window.scrollTo(0,0)};let del=document.createElement('button');del.textContent='Eliminar';del.onclick=async()=>{if(confirm('¿Eliminar este pago y recalcular los saldos posteriores?')&&await save({...state,payments:state.payments.filter(p=>p.id!==r.id)})){resetPay();history()}};a.append(edit,del);d.append(a)}$('history').append(d)}}
+$('payForm').onsubmit=async e=>{e.preventDefault();let p=candidate(),err=candidateError(p);if(err){set('payError',err);return}p.id=editing||String(Date.now())+'-'+Math.random().toString(36).slice(2);let next={...state,payments:[...state.payments.filter(x=>x.id!==editing),p]},l=Loan.ledger(next);if(!l.rows.some(x=>x.id===p.id)){set('payError','El préstamo ya estaba liquidado antes de esa fecha.');return}if(l.rows.filter(x=>!x.auto).length!==next.payments.length){set('payError','Este cambio dejaría pagos posteriores fuera del saldo. Corrige primero esos registros.');return}if(await save(next)){resetPay();tab('home')}};
+$('settingsForm').onsubmit=async e=>{e.preventDefault();const next={...state,amount:num('initial'),rate:num('annual'),start:$('start').value,estimate:num('estimated')};if(!valid(next)){set('settingsError','Revisa los datos y que la fecha de inicio no sea posterior a un pago registrado.');return}if(Loan.ledger(next).rows.filter(x=>!x.auto).length!==next.payments.length){set('settingsError','El cambio dejaría pagos posteriores fuera del saldo. Revisa el historial.');return}if(await save(next)){if(!editing)resetPay();tab('home')}};
+function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backup').onclick=()=>download('mi-prestamo-LAB-respaldo.json',JSON.stringify(state,null,2),'application/json');$('restore').onclick=()=>$('file').click();$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{const s=JSON.parse(await f.text());if(!valid(s)||Loan.ledger(s).rows.filter(x=>!x.auto).length!==s.payments.length)throw Error();if(confirm('¿Reemplazar los datos actuales por este respaldo?')&&await save(s)){settings();resetPay();tab('home')}}catch(e){set('backupError','El archivo no es un respaldo válido. No se modificaron los datos.')}finally{$('file').value=''}};
+$('exportCsv').onclick=()=>{const rows=[['Fecha','Pago USD','Tasa anual %','Interés del mes','Interés pagado','Capital','Saldo','Total pagado','Interés generado acumulado','Interés pendiente','Tipo'],...L().rows.map(r=>[r.date,r.amount.toFixed(2),r.rate,r.interest.toFixed(2),r.interestPaid.toFixed(2),r.capital.toFixed(2),r.balance.toFixed(2),r.total.toFixed(2),r.interestTotal.toFixed(2),r.accrued.toFixed(2),r.auto?'Sin pago':'Registrado'])];download('mi-prestamo-LAB-pagos.csv','\uFEFF'+rows.map(r=>r.join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));for(const id of ['payDate','payAmount'])$(id).oninput=preview;$('new').onclick=()=>{resetPay();tab('payments');$('payAmount').focus()};$('cancelEdit').onclick=resetPay;
+const connect=$('connect');
+connect.onclick=()=>location.reload();
+async function startLogin(){
+  if(!configured()){set('syncStatus','Prueba aislada sin desplegar.');return;}
+  try{await authenticate()}catch(e){set('syncStatus',e.message);connect.hidden=false;}
+}
+if(document.readyState==='complete')startLogin();else window.addEventListener('load',startLogin,{once:true});
+$('logout').onclick=async()=>{const old=session;remember(false);clearSession('Sesión cerrada.');window.google?.accounts?.id?.disableAutoSelect();try{if(old)await request('logout',{session:old});}catch(e){set('syncStatus','Sesión local cerrada; la sesión remota vence automáticamente.');}};
+set('syncStatus','Preparando acceso seguro…');
+$('restore').onclick=()=>{};
+$('file').onchange=()=>{$('file').value='';};
+</script></body></html>
+
