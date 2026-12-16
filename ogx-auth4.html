@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-48kba0XzmErqKvMFfsmHItVotxP/ngpxedYBCn/y67I=' https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://*.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-4m5PH0LN36OlBy26BusRnyDFSDSRAnR9dlxh1Fb1QmQ=' https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://*.googleusercontent.com">
 <title>OGX Access Manager</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#152a27;--muted:#516662;--line:#d8e2de;--accent:#0c5b49;--dark:#142a27;--soft:#e1eee8;--danger:#a0302b;--radius:15px}
@@ -31,8 +31,8 @@ nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
 nav button{min-height:44px;background:transparent;color:#b9d2cb;border:0;border-radius:0;border-bottom:3px solid transparent;padding:8px 3px;font-size:.84rem;font-weight:650}
 nav button[aria-current]{border-bottom-color:#8bf1be;color:#fff}
 main.wrap{padding-top:18px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-#status{color:var(--muted);margin-bottom:12px;font-size:.84rem}
-#status:empty{margin:0}
+#status{color:#dbf4ea;padding-block:9px;font-size:.84rem;overflow-wrap:anywhere}
+#status:empty{padding-block:0}
 .pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
 .pagehead p,.hint{color:var(--muted);font-size:.86rem}
 .pagehead p{margin-top:5px}
@@ -100,9 +100,9 @@ dialog p{margin-top:8px;overflow-wrap:anywhere}
     <button type="button" data-view="activity" aria-controls="activity">Actividad</button>
     <button type="button" data-view="settings" aria-controls="settings">Ajustes</button>
   </nav>
+  <p class="wrap" id="status" role="status">Verificando acceso…</p>
 </header>
 <main class="wrap">
-  <p id="status" role="status">Verificando acceso…</p>
   <section class="card" id="login" hidden>
     <div class="pagehead"><div><h1>Acceso privado</h1><p>Ingresa con la cuenta de Google autorizada.</p></div><span class="badge">Staging</span></div>
     <label class="check"><input id="trust" type="checkbox" checked> Recordar este dispositivo personal</label>
@@ -116,6 +116,14 @@ dialog p{margin-top:8px;overflow-wrap:anywhere}
         <button class="button" id="console-refresh" type="button">Actualizar</button>
       </div>
       <div id="users-proof"></div>
+      <details class="card">
+        <summary><strong>Qué hace cada acción de acceso</strong></summary>
+        <div class="inside hint">
+          <p><strong>Suspender</strong> pausa el acceso hasta que vuelvas a activar la cuenta.</p>
+          <p><strong>Desactivar</strong> retira el acceso cuando la cuenta deja de usarse. Puedes reactivarla más adelante.</p>
+          <p><strong>Revocar sesiones y dispositivos</strong> cierra las sesiones actuales y quita la confianza de los dispositivos recordados. Una cuenta activa puede volver a entrar con Google.</p>
+        </div>
+      </details>
       <details class="card" id="invite">
         <summary><strong>Autorizar usuario</strong></summary>
         <form class="inside" id="invite-form">
@@ -202,9 +210,9 @@ const errors = {
 };
 const consequences = {
   active:'Podrá iniciar sesión de nuevo con Google. Las sesiones y los dispositivos anteriores seguirán revocados.',
-  suspended:'Perderá el acceso de inmediato. Se revocarán sus sesiones y dispositivos recordados hasta que vuelvas a activar la cuenta.',
-  disabled:'La cuenta dejará de tener acceso. Se revocarán sus sesiones y dispositivos recordados. Podrás activarla más adelante.',
-  revoke:'Se cerrarán todas sus sesiones y se olvidarán sus dispositivos. Si la cuenta sigue activa, podrá volver a iniciar sesión con Google.',
+  suspended:'El acceso quedará en pausa. Se cerrarán las sesiones y se quitarán los dispositivos recordados. Para volver a entrar tendrás que activar la cuenta.',
+  disabled:'Se retirará el acceso, se cerrarán las sesiones y se quitarán los dispositivos recordados. La cuenta conserva sus registros y permisos. Puedes reactivarla más adelante.',
+  revoke:'Se cerrarán las sesiones y se quitarán los dispositivos recordados. Se mantienen el estado y los permisos. Si la cuenta está activa, podrá entrar de nuevo con Google.',
 };
 const dateFormat = new Intl.DateTimeFormat('es-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'});
 const when = time => time ? dateFormat.format(time) : 'Aún sin actividad';
