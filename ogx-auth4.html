@@ -1,5 +1,14 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>OGX Systems — Auth Lab 4</title><style>
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#edf2f5;color:#182c3d}header{background:#132e40;color:white;padding:20px;display:flex;align-items:center;gap:15px}header b{font-size:24px}header small{display:block;color:#b9cbd9}main{max-width:650px;margin:auto;padding:20px}section{background:white;border:1px solid #d6e1e8;border-radius:16px;padding:18px;margin:12px 0}h2{font-size:21px;margin:0 0 12px}button,input{font:inherit;border-radius:10px;padding:12px;width:100%;margin:6px 0}button{background:#235777;color:white;border:0;font-weight:700;min-height:44px}button:disabled{opacity:.5}input{border:1px solid #bacbd8}input[type=checkbox]{width:auto}label{display:block}aside{background:#fff3cf;border-radius:10px;padding:12px;font-size:14px}li{padding:12px 0;border-bottom:1px solid #e4e9ed}ul{list-style:none;margin:0;padding:0}footer{text-align:center;color:#526b7b;font-size:14px;padding:20px}#status{min-height:24px;color:#355970}[hidden]{display:none!important}</style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body><header><b>OGX</b><div><strong>Systems</strong><small>Auth Lab 4 · prueba multiusuario</small></div></header><main><aside>Solo registros ficticios. No conectado a producción.</aside><p id="status" role="status">Verificando dispositivo…</p><section id="login" hidden><h2>Acceso privado</h2><label><input id="trust" type="checkbox" checked> Recordar este dispositivo personal</label><div id="google"></div><button id="retry" hidden>Reintentar</button></section><section id="panel" hidden><h2 id="role"></h2><form id="form"><label for="value">Número de prueba</label><input id="value" type="number" required min="-1000000" max="1000000" step="any" value="777"><button id="save">Guardar registro</button></form><button id="refresh">Actualizar registros</button><ul id="records"></ul><button id="logout">Cerrar sesión</button></section></main><footer>Designed by Oscar Gomez · 2026</footer><script>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-dOfSE6tXrhSMWXfIYBmD4uJ/eAqnVrzv2TiRtal3sjA=' https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://*.googleusercontent.com"><title>OGX Systems — Auth Lab 4</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#edf2f5;color:#182c3d}header{background:#132e40;color:white;padding:20px;display:flex;align-items:center;gap:15px}header b{font-size:24px}header small{display:block;color:#b9cbd9}main{max-width:650px;margin:auto;padding:20px}section{background:white;border:1px solid #d6e1e8;border-radius:16px;padding:18px;margin:12px 0}h2{font-size:21px;margin:0 0 12px}button,input{font:inherit;border-radius:10px;padding:12px;width:100%;margin:6px 0}button{background:#235777;color:white;border:0;font-weight:700;min-height:44px}button:disabled{opacity:.5}input{border:1px solid #bacbd8}input[type=checkbox]{width:auto}label{display:block}aside{background:#fff3cf;border-radius:10px;padding:12px;font-size:14px}li{padding:12px 0;border-bottom:1px solid #e4e9ed}ul{list-style:none;margin:0;padding:0}footer{text-align:center;color:#526b7b;font-size:14px;padding:20px}#status{min-height:24px;color:#355970}[hidden]{display:none!important}#manage{overflow-wrap:anywhere;white-space:pre-line}
+#manage:not(:empty){margin-top:14px;border-top:1px solid #ccdae3;padding:20px 0}
+#manage small{letter-spacing:1px;font-weight:700;color:#366383}
+#manage h2{font-size:18px;margin:8px 0 12px}
+.on,.off{display:inline-block;border-radius:20px;background:#dcf5eb;color:#126345;padding:5px 12px;font-weight:650;font-size:14px}
+.off,.danger{background:#fff0ea;color:#9a3522}
+.entry{padding:12px 0;border-top:1px solid #dde7ec;font-size:14px;line-height:1.6}
+#manage p{font-size:15px;line-height:1.5}
+#adminOpen{background:#0c7069}
+</style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body><header><b>OGX</b><div><strong>Systems</strong><small>Auth Lab 4 · prueba multiusuario</small></div></header><main><aside>Solo registros ficticios. No conectado a producción.</aside><p id="status" role="status">Verificando dispositivo…</p><section id="login" hidden><h2>Acceso privado</h2><label><input id="trust" type="checkbox" checked> Recordar este dispositivo personal</label><div id="google"></div><button id="retry" hidden>Reintentar</button></section><section id="panel" hidden><h2 id="role"></h2><button id="adminOpen" hidden>Administrar acceso</button><div id="manage"></div><form id="form"><label for="value">Número de prueba</label><input id="value" type="number" required min="-1000000" max="1000000" step="any" value="777"><button id="save">Guardar registro</button></form><button id="refresh">Actualizar registros</button><ul id="records"></ul><button id="logout">Cerrar sesión</button></section></main><footer>Designed by Oscar Gomez · 2026</footer><script>
 const config={clientId:'487539299560-00845e4kc05c6i4l9epa28lqthau3sgd.apps.googleusercontent.com',endpoint:'https://script.google.com/macros/s/AKfycbzx7I3m73hjVrTLBYJ8hcoYYVjk_kvMBkJbL7C9G1EjHToiY0uCkLRSlP94UJ5TzXaxMg/exec'};
 const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
 let session='',expiry=0,device=null,mode=false,busy=false,epoch=0,renewing=null;
@@ -11,10 +20,156 @@ function accept(r,m){session=r.session;expiry=Date.now()+r.expiresIn*1000;mode=m
 async function resume(d){if(renewing)return renewing;const e=epoch;renewing=(async()=>{if(!d?.id||!d.key||d.key.extractable)throw Error('Unauthorized');const {nonce}=await request('a4Challenge',{id:d.id});const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',d.key,new TextEncoder().encode('OGX-AUTH4|'+d.id+'|'+nonce));const r=await request('a4Resume',{id:d.id,nonce,signature:b64u(sig)});if(e!==epoch)throw Error('Unauthorized');accept(r,true);device=d})();try{await renewing}finally{renewing=null}}
 async function register(){const k=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['sign','verify']);await writeDevice({id:null,key:k.privateKey});const saved=await readDevice();if(!saved?.key||saved.key.extractable)throw Error('Almacenamiento no disponible');const pub=await crypto.subtle.exportKey('jwk',k.publicKey);const r=await request('a4Register',{session,modulus:pub.n});accept(r,true);device={id:r.deviceId,key:k.privateKey};await writeDevice(device)}
 async function rpc(action,fields={}){if(Date.now()>=expiry-5000){if(!device)throw Error('Unauthorized');await resume(device)}const run=()=>request(mode?'a4'+action[0].toUpperCase()+action.slice(1):action,{session,...fields});try{return await run()}catch(e){if(e.message!=='Unauthorized'||!device)throw e;await resume(device);return await run()}}
-function render(r){$('role').textContent=r.role==='admin'?'Administrador · todos los registros':'Usuario · mis registros';$('records').replaceChildren();if(!r.records.length){const li=document.createElement('li');li.textContent='Sin registros';$('records').append(li)}for(const item of r.records){const li=document.createElement('li');li.textContent=item.value+' · '+(item.owner==='mine'?'Mío':'Otro usuario')+' · '+new Date(item.date).toLocaleString('es-US');$('records').append(li)}$('login').hidden=true;$('panel').hidden=false;status(mode?'Dispositivo recordado':'Sesión temporal')}
-async function login(){const e=++epoch;$('panel').hidden=true;$('login').hidden=false;$('google').replaceChildren();$('retry').hidden=true;status('Preparando acceso seguro…');try{const {nonce}=await request('challenge');for(let i=0;i<50&&!window.google?.accounts?.id;i++)await new Promise(r=>setTimeout(r,100));if(!window.google?.accounts?.id)throw Error('Google no disponible');let pending=false;google.accounts.id.initialize({client_id:config.clientId,nonce,auto_select:false,callback:async r=>{if(e!==epoch||pending)return;pending=true;try{accept(await request('login',{nonce,credential:r.credential}),false);if($('trust').checked){try{await register()}catch(err){try{await deleteDevice()}catch{} status('Dispositivo no guardado')}}render(await rpc('list'))}catch(err){status('Acceso rechazado: '+err.message);$('retry').hidden=false;pending=false}}});google.accounts.id.renderButton($('google'),{theme:'outline',size:'large'});status('Selecciona una cuenta autorizada.');setTimeout(()=>{if(e===epoch&&!session){$('retry').hidden=false;status('Solicitud vencida. Reintenta.')}},175000)}catch(e){status(e.message);$('retry').hidden=false}}
+const labels = {
+  active: 'Activa', suspended: 'Suspendida', disabled: 'Inactiva',
+  authorize: 'Autorizar', permissions: 'Permisos actualizados', revoke: 'Revocar accesos',
+};
+const when = time => time
+  ? new Date(time).toLocaleString('es-US', {timeZone:'America/Chicago', dateStyle:'medium', timeStyle:'short'})
+  : 'Sin actividad registrada';
+
+function element(parent, tag, text, cls = '') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+function permission(parent, title, checked) {
+  const label = element(parent, 'label', title + ' ');
+  const field = element(label, 'input', '');
+  field.type = 'checkbox';
+  field.checked = checked;
+  return field;
+}
+
+function adminButton(parent, title, execute, cls = '') {
+  const button = element(parent, 'button', title, cls);
+  button.type = 'button';
+  button.onclick = execute;
+  return button;
+}
+
+async function verifyAdmin(container) {
+  if (!window.google?.accounts?.id) throw Error('Google no disponible');
+  if (Date.now() >= expiry - 5000) {
+    if (!device) throw Error('Unauthorized');
+    await resume(device);
+  }
+  const current = {session, mode: mode ? 'device' : 'temporary'};
+  const {nonce} = await request('challenge', {...current, purpose: 'admin'});
+  container.replaceChildren();
+  google.accounts.id.initialize({
+    client_id: config.clientId, nonce, auto_select: false,
+    callback: reply => run(async () => {
+      if (current.session !== session) throw Error('Verifica de nuevo');
+      await request('adminProof', {...current, nonce, credential: reply.credential});
+      draw(await rpc('admin', {op: 'view'}));
+      status('Identidad confirmada');
+    }),
+  });
+  google.accounts.id.renderButton(container, {theme:'outline', size:'large'});
+}
+
+function draw(snapshot) {
+  const box = $('manage');
+  box.replaceChildren();
+  element(box, 'small', 'OGX / CONTROL DE ACCESO');
+
+  function change(fields) {
+    run(async () => {
+      box.inert = true;
+      try {
+        draw(await rpc('admin', {rev: snapshot.rev, ...fields}));
+        status('Cambio guardado');
+      } catch (error) {
+        if (['Revision conflict', 'Reauthentication required'].includes(error.message)) {
+          draw(await rpc('admin', {op: 'view'}));
+        }
+        throw error;
+      } finally {
+        box.inert = false;
+      }
+    });
+  }
+
+  if (!snapshot.fresh) {
+    const googleButton = element(box, 'div', '');
+    adminButton(box, 'Confirmar identidad para hacer cambios', () => run(() => verifyAdmin(googleButton)));
+  } else {
+    const label = element(box, 'label', 'Cuenta Google');
+    const email = element(label, 'input', '');
+    email.type = 'email';
+    email.maxLength = 200;
+    email.autocomplete = 'off';
+    const read = permission(box, 'Lectura', true);
+    const write = permission(box, 'Escritura', false);
+    adminButton(box, 'Autorizar usuario', () => {
+      if (!email.value.trim() || !email.reportValidity()) return;
+      change({op:'authorize', email:email.value, read:read.checked, write:write.checked});
+    });
+  }
+
+  for (const user of snapshot.users) {
+    const card = element(box, 'div', '', 'entry');
+    element(card, 'h2', user.email);
+    element(card, 'span', labels[user.access], user.access === 'active' ? 'on' : 'off');
+    if (!user.linked) element(card, 'p', 'Pendiente del primer inicio de sesión');
+    element(card, 'p', 'Último acceso · Dallas\n' + when(user.last));
+    if (snapshot.fresh) {
+      const read = permission(card, 'Lectura', user.read);
+      const write = permission(card, 'Escritura', user.write);
+      adminButton(card, 'Guardar permisos', () => change({
+        op:'permissions', target:user.id, read:read.checked, write:write.checked,
+      }));
+      for (const [access, title] of [['active','Activar'], ['suspended','Suspender'], ['disabled','Desactivar']]) {
+        if (user.access === access) continue;
+        adminButton(card, title, () => {
+          if (confirm(title + ' a ' + user.email + '?')) change({op:'status', target:user.id, access});
+        }, access === 'disabled' ? 'danger' : '');
+      }
+      adminButton(card, 'Revocar sesiones y dispositivos', () => {
+        if (confirm('¿Revocar todos los accesos de ' + user.email + '?')) change({op:'revoke', target:user.id});
+      });
+    } else {
+      element(card, 'p', 'Lectura: ' + (user.read ? 'sí' : 'no') + ' · Escritura: ' + (user.write ? 'sí' : 'no'));
+    }
+    element(card, 'h3', 'Dispositivos recordados · ' + user.devices.length);
+    user.devices.forEach((device, i) => element(card, 'div', 'Dispositivo ' + (i + 1) + ' · ' + when(device.last), 'entry'));
+  }
+
+  element(box, 'h3', 'Actividad reciente');
+  if (!snapshot.events.length) element(box, 'p', 'Aún no hay cambios.');
+  for (const event of snapshot.events) {
+    element(box, 'div', (labels[event.access || event.op] || event.op) + ' · ' + event.email + ' · ' + when(event.time), 'entry');
+  }
+}
+
+$('adminOpen').onclick = () => run(async () => {
+  draw(await rpc('admin', {op:'view'}));
+  status('Panel actualizado');
+  $('adminOpen').textContent = 'Actualizar panel';
+});
+
+function render(result) {
+  $('manage').replaceChildren();
+  $('adminOpen').hidden = result.role !== 'admin';
+  $('form').hidden = result.canWrite === false;
+  $('role').textContent = result.role === 'admin' ? 'Administrador · todos los registros' : 'Usuario · mis registros';
+  $('records').replaceChildren();
+  if (!result.records.length) element($('records'), 'li', result.canRead === false ? 'Lectura no habilitada' : 'Sin registros');
+  for (const item of result.records) {
+    element($('records'), 'li', item.value + ' · ' + (item.owner === 'mine' ? 'Mío' : 'Otro usuario') +
+      ' · ' + new Date(item.date).toLocaleString('es-US'));
+  }
+  $('login').hidden = true;
+  $('panel').hidden = false;
+  status(mode ? 'Dispositivo recordado' : 'Sesión temporal');
+}
+async function login(){$('manage').replaceChildren();$('records').replaceChildren();pendingRecord=null;const e=++epoch;$('panel').hidden=true;$('login').hidden=false;$('google').replaceChildren();$('retry').hidden=true;status('Preparando acceso seguro…');try{const {nonce}=await request('challenge');for(let i=0;i<50&&!window.google?.accounts?.id;i++)await new Promise(r=>setTimeout(r,100));if(!window.google?.accounts?.id)throw Error('Google no disponible');let pending=false;google.accounts.id.initialize({client_id:config.clientId,nonce,auto_select:false,callback:async r=>{if(e!==epoch||pending)return;pending=true;try{accept(await request('login',{nonce,credential:r.credential}),false);if($('trust').checked){try{await register()}catch(err){try{await deleteDevice()}catch{} status('Dispositivo no guardado')}}render(await rpc('list'))}catch(err){status('Acceso rechazado: '+err.message);$('retry').hidden=false;pending=false}}});google.accounts.id.renderButton($('google'),{theme:'outline',size:'large'});status('Selecciona una cuenta autorizada.');setTimeout(()=>{if(e===epoch&&!session){$('retry').hidden=false;status('Solicitud vencida. Reintenta.')}},175000)}catch(e){status(e.message);$('retry').hidden=false}}
 let pendingRecord=null;
-async function run(fn){if(busy)return;busy=true;for(const id of ['save','refresh','logout'])$(id).disabled=true;try{await fn()}catch(e){status(e.message);if(e.message==='Unauthorized'){try{await deleteDevice()}catch{}device=null;session='';expiry=0;await login()}}finally{busy=false;for(const id of ['save','refresh','logout'])$(id).disabled=false}}
+async function run(fn){if(busy)return;busy=true;for(const id of ['save','refresh','logout'])$(id).disabled=true;try{await fn()}catch(e){status(e.message);if(e.message==='Unauthorized'){try{await deleteDevice()}catch{}device=null;session='';expiry=0;await login()}else if(e.message==='Write forbidden'){render(await rpc('list'));status('Escritura no habilitada')}}finally{busy=false;for(const id of ['save','refresh','logout'])$(id).disabled=false}}
 $('form').onsubmit=e=>{e.preventDefault();run(async()=>{const value=Number($('value').value);if(!pendingRecord||pendingRecord.value!==value)pendingRecord={value,requestId:crypto.randomUUID()};const r=await rpc('add',pendingRecord);pendingRecord=null;render(r)})};
 $('refresh').onclick=()=>run(async()=>render(await rpc('list')));
 $('logout').onclick=()=>run(async()=>{await rpc('logout');await deleteDevice();epoch++;device=null;session='';expiry=0;pendingRecord=null;$('records').replaceChildren();await login()});
