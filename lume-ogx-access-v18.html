@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-6HSA1dOpFvuTxZd+4FzDsqWj8lSuNo6BjEnyiDOdllg=' 'sha256-gXyfNv3HmW4Fq5HaeNMDIghvqRnqiy+gdIkNc4CJMJs=' 'sha256-+azYPtDwmyUuE2SD9n0gk3ZkdgGXF1RZqIWSVIINeyU=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://*.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-r4jnGuSw/EhYcIf0iriDiR7KBqVmFXKwybSxIyZcQEQ=' 'sha256-Th2P843kOOd76r2AsuE03UkpXEYItxd6eXZO5NWNWvw=' 'sha256-+azYPtDwmyUuE2SD9n0gk3ZkdgGXF1RZqIWSVIINeyU=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://*.googleusercontent.com">
 <title>OGX Access Manager</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#152a27;--muted:#516662;--line:#d8e2de;--accent:#0c5b49;--dark:#142a27;--soft:#e1eee8;--danger:#a0302b;--radius:15px}
@@ -172,7 +172,7 @@ body.hosted{overflow:hidden;margin:0;padding:0;background:#F1F5F6}
 const config={clientId:'',endpoint:'https://script.google.com/macros/s/AKfycbxn31NFkslPCjkiFE2jmbhUAzfInYXdne5n3TPOq5fS2pRQU4sJGWCzO5EBUeRBznB5/exec'};
 const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
 let session='',expiry=0,device=null,mode=false,busy=false,epoch=0,renewing=null;
-let hostedFrame=null,hostedRolee='';
+let hostedFrame=null,hostedRole='';
 const googleChallengeLifetime=175000;
 function dbOp(mode,op){return new Promise((resolve,reject)=>{const r=indexedDB.open('ogx-lume-staging-access-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('device');r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Storage busy'));r.onsuccess=()=>{const db=r.result;try{const tx=db.transaction('device',mode),req=op(tx.objectStore('device'));let val;req.onsuccess=()=>val=req.result;tx.oncomplete=()=>{db.close();resolve(val)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Storage unavailable'))}}catch(e){db.close();reject(e)}}})}
 const readDevice=()=>dbOp('readonly',s=>s.get('active')),writeDevice=d=>dbOp('readwrite',s=>s.put(d,'active')),deleteDevice=()=>dbOp('readwrite',s=>s.delete('active'));
@@ -516,14 +516,14 @@ function drawSettings() {
 // The full application runs on this HTTPS origin. The trusted app frame
 // exchanges requests/results with its parent, while OGX holds credentials.
 function closeHosted(){
- if(hostedFrame)hostedFrame.remove();hostedFrame=null;hostedRolee='';document.body.classList.remove('hosted');
+ if(hostedFrame)hostedFrame.remove();hostedFrame=null;hostedRole='';document.body.classList.remove('hosted');
 }
 function showHosted(html,role){
  closeHosted();
  if(typeof html!=='string'||!html.startsWith('<!doctype html>'))throw Error('Frontend unavailable');
- hostedRolee=role;
+ hostedRole=role;
  const frame=document.createElement('iframe');frame.id='lumeHostedFrame';frame.title='LUMÉ Studio';
- frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-modals allow-downloads');
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
  hostedFrame=frame;document.body.classList.add('hosted');frame.srcdoc=html;document.body.append(frame);
  document.title='LUMÉ Studio · TEST ONLY';
 }
@@ -540,9 +540,9 @@ window.addEventListener('message',async event=>{
  if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin||data?.kind!=='lume-request'||typeof data.id!=='string'||typeof data.method!=='string'||!Array.isArray(data.args))return;
  const reply=(ok,value,error)=>{if(hostedFrame===frame)event.source.postMessage({kind:'lume-result',id:data.id,ok,value,error},location.origin)};
  try{
-  if(data.method==='frontendRolee'){reply(true,hostedRolee);return}
+  if(data.method==='frontendRole'){reply(true,hostedRole);return}
   if(data.method==='manageAccess'){
-   if(hostedRolee!=='admin')throw Error('Unauthorized');
+   if(hostedRole!=='admin')throw Error('Unauthorized');
    snapshot=await rpc('admin',{op:'view'});reply(true,true);closeHosted();history.replaceState(null,'','?view=console');document.title='OGX Access Manager';$('nav').hidden=false;$('console').hidden=false;selectTab('users');return;
   }
   if(data.method==='signOut'){
