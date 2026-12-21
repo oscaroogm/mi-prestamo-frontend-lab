@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-r4jnGuSw/EhYcIf0iriDiR7KBqVmFXKwybSxIyZcQEQ=' 'sha256-Th2P843kOOd76r2AsuE03UkpXEYItxd6eXZO5NWNWvw=' 'sha256-+azYPtDwmyUuE2SD9n0gk3ZkdgGXF1RZqIWSVIINeyU=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://*.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-KTch9wLdflmtT8lSXG4rqXUUUfvspwJBpEUOMTz1YI0=' 'sha256-Th2P843kOOd76r2AsuE03UkpXEYItxd6eXZO5NWNWvw=' 'sha256-+azYPtDwmyUuE2SD9n0gk3ZkdgGXF1RZqIWSVIINeyU=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://*.googleusercontent.com">
 <title>OGX Access Manager</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#152a27;--muted:#516662;--line:#d8e2de;--accent:#0c5b49;--dark:#142a27;--soft:#e1eee8;--danger:#a0302b;--radius:15px}
@@ -449,7 +449,7 @@ function drawUser(list,user) {
   if(snapshot.fresh) {
     const read=permission(body,'Read',user.read);
     const write=permission(body,'Write',user.write);
-    element(body,'p','Read permite ver sus registros. Write permite guardar. Los cambios se aplican en la siguiente solicitud.','hint');
+    element(body,'p','Read allows viewing records. Write allows saving. Changes apply on the next request.','hint');
     button(body,'Save permissions',()=>change({
       op:'permissions',target:user.id,read:read.checked,write:write.checked,
     },'Permissions updated.'),'primary');
@@ -619,6 +619,7 @@ async function login(notice='') {
 }
 
 async function exit(notice) {
+  history.replaceState(null,'',location.pathname);
   try { await deleteDevice(); } catch {}
   device=null;session='';expiry=0;mode=false;
   await login(notice);
