@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-6HSA1dOpFvuTxZd+4FzDsqWj8lSuNo6BjEnyiDOdllg=' 'sha256-gXyfNv3HmW4Fq5HaeNMDIghvqRnqiy+gdIkNc4CJMJs=' 'sha256-+azYPtDwmyUuE2SD9n0gk3ZkdgGXF1RZqIWSVIINeyU=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://*.googleusercontent.com">
+<title>OGX Access Manager</title>
+<style>
+:root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#152a27;--muted:#516662;--line:#d8e2de;--accent:#0c5b49;--dark:#142a27;--soft:#e1eee8;--danger:#a0302b;--radius:15px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.65rem,5vw,2.2rem);line-height:1.16;letter-spacing:-.045em}
+h2{font-size:1.16rem;line-height:1.28;letter-spacing:-.025em}
+h3{font-size:.94rem}
+button,input,select{font:inherit}
+button,select,summary{cursor:pointer}
+button:disabled{cursor:default;opacity:.58}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #518cf1;outline-offset:3px}
+.wrap{width:min(100%,900px);margin-inline:auto;padding-inline:clamp(16px,4vw,28px)}
+header{position:sticky;z-index:5;top:0;color:#eff8f5;background:var(--dark);padding-top:env(safe-area-inset-top)}
+.top{min-height:66px;display:flex;align-items:center;gap:10px;padding-block:10px}
+.mark{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:#c9efda;color:#123c30;font-size:.75rem;font-weight:850;letter-spacing:-.055em}
+.brand{font-weight:760;font-size:1rem;line-height:1.14;letter-spacing:-.035em}
+.identity{display:grid;justify-items:end;margin-left:auto;min-width:0;gap:2px;text-align:right}
+.identity strong{font-size:.78rem;font-weight:650;overflow-wrap:anywhere}
+.identity span{color:#acd6c7;font-size:.71rem;font-weight:650}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+nav button{min-height:44px;background:transparent;color:#b9d2cb;border:0;border-radius:0;border-bottom:3px solid transparent;padding:8px 3px;font-size:.84rem;font-weight:650}
+nav button[aria-current]{border-bottom-color:#8bf1be;color:#fff}
+main.wrap{padding-top:18px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+#status{color:#dbf4ea;padding-block:9px;font-size:.84rem;overflow-wrap:anywhere}
+#status:empty{padding-block:0}
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
+.pagehead p,.hint{color:var(--muted);font-size:.86rem}
+.pagehead p{margin-top:5px}
+.badge{display:inline-flex;align-items:center;white-space:nowrap;gap:5px;border-radius:999px;padding:4px 8px;font-size:.72rem;font-weight:730;background:var(--soft);color:var(--accent)}
+.badge[data-state=suspended]{background:#fff1d7;color:#774a14}
+.badge[data-state=disabled]{background:#f9e7e3;color:#90382e}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.card p+p{margin-top:8px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);padding:8px 12px;text-decoration:none;font-weight:680;font-size:.83rem}
+.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.danger{color:var(--danger);border-color:#ebc6c0}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(117px,auto);align-items:end;gap:8px;margin-bottom:10px}
+.tools label{margin-bottom:4px}
+.tools label,form>label{display:grid;gap:4px;font-size:.8rem;font-weight:670;color:var(--muted)}
+input:not([type=checkbox]),select{min-width:0;width:100%;min-height:44px;border:1px solid #bccdc6;border-radius:9px;background:#fff;color:var(--ink);padding:8px;font-size:16px}
+select{appearance:none;padding-right:27px;background:linear-gradient(45deg,transparent 50%,var(--accent) 50%) calc(100% - 14px) 50%/5px 5px no-repeat,linear-gradient(135deg,var(--accent) 50%,transparent 50%) calc(100% - 9px) 50%/5px 5px no-repeat #fff}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.check{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:650;font-size:.84rem}
+.check+.check{margin-left:10px}
+.action-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px}
+summary{min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;border-radius:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';flex:none;margin-left:auto;color:var(--accent);font-size:1.12rem;font-weight:700}
+details[open]>summary::after{content:'−'}
+details.card{padding:5px 13px}
+details .inside{padding:12px 0;border-top:1px solid var(--line)}
+.user-key{display:grid;gap:1px;min-width:0}
+.user-key strong,.activity-email{overflow-wrap:anywhere}
+.user-key strong{font-size:.88rem;letter-spacing:-.015em}
+.user-key small{color:var(--muted);font-size:.75rem}
+.device-list,.timeline,.record-list{list-style:none;margin:0;padding:0}
+.device-list{margin-top:5px;color:var(--muted);font-size:.8rem}
+.timeline li,.record-list li{border-top:1px solid var(--line);padding:10px 0}
+.timeline li:first-child,.record-list li:first-child{border-top:0}
+.timeline div,.timeline time{font-size:.82rem}
+.timeline time{color:var(--muted)}
+.setting{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.setting:first-of-type{border-top:0}
+.setting > :last-child{text-align:right}
+.note{padding:9px 10px;background:#e6efec;border-radius:9px;margin:0 0 10px;color:#24483d;font-size:.82rem}
+dialog{border:1px solid var(--line);border-radius:16px;width:min(calc(100% - 28px),440px);padding:18px;color:var(--ink);box-shadow:0 18px 80px #183e3466}
+dialog::backdrop{background:#0b211db0}
+dialog p{margin-top:8px;overflow-wrap:anywhere}
+#login{max-width:460px;margin:12px auto}
+#google,.google-proof{margin-top:8px}
+@media(min-width:680px){
+  .top{min-height:72px}.brand{font-size:1.15rem}.identity strong{font-size:.88rem}.identity span{font-size:.76rem}
+  nav{width:min(100%,900px);grid-template-columns:repeat(4,minmax(106px,auto));justify-content:start}
+  nav button{padding-inline:16px}main.wrap{padding-top:24px}.pagehead{margin-bottom:18px}.card{padding:16px}
+  details.card{padding-inline:16px}
+}
+body.hosted{overflow:hidden;margin:0;padding:0;background:#F1F5F6}
+#lumeHostedFrame{position:fixed;inset:0;border:0;width:100%;height:100%;height:100dvh;background:#F1F5F6;z-index:10}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <span class="mark" aria-hidden="true">OGX</span>
+    <span class="brand">Access Manager</span>
+    <div class="identity" id="identity" hidden><strong id="email"></strong><span id="identity-role"></span></div>
+  </div>
+  <nav class="wrap" id="nav" aria-label="Console" hidden>
+    <button type="button" data-view="users" aria-controls="users">Users</button>
+    <button type="button" data-view="apps" aria-controls="apps">Apps</button>
+    <button type="button" data-view="activity" aria-controls="activity">Activity</button>
+    <button type="button" data-view="settings" aria-controls="settings">Settings</button>
+  </nav>
+  <p class="wrap" id="status" role="status">Verifying access…</p>
+</header>
+<main class="wrap">
+  <section class="card" id="login" hidden>
+    <div class="pagehead"><div><h1>Private access</h1><p>Sign in with your authorized Google account.</p></div><span class="badge">Staging</span></div>
+    <label class="check"><input id="trust" type="checkbox" checked> Remember this personal device</label>
+    <div id="google"></div>
+    <button class="button" id="retry" type="button" hidden>Retry</button>
+  </section>
+  <div id="console" hidden>
+    <section id="users">
+      <div class="pagehead">
+        <div><h1>Users</h1><p id="user-count"></p></div>
+        <button class="button" id="console-refresh" type="button">Refresh</button>
+      </div>
+      <div id="users-proof"></div>
+      <details class="card">
+        <summary><strong>What each access action does</strong></summary>
+        <div class="inside hint">
+          <p><strong>Suspend</strong> pauses access until you reactivate the account.</p>
+          <p><strong>Disable</strong> removes access when an account is no longer in use. You can reactivate it later.</p>
+          <p><strong>Revoke sessions and devices</strong> ends current sessions and removes remembered devices. Active accounts can sign in again with Google.</p>
+        </div>
+      </details>
+      <details class="card" id="invite">
+        <summary><strong>Authorize user</strong></summary>
+        <form class="inside" id="invite-form">
+          <p class="hint">This person can sign in with that Google account. Identity is bound at first sign-in.</p>
+          <label>Google email<input required type="email" id="invite-email" autocomplete="off" maxlength="200" placeholder="name@example.com"></label>
+          <label class="check"><input id="invite-read" type="checkbox" checked> Read</label>
+          <label class="check"><input id="invite-write" type="checkbox"> Write</label>
+          <div class="action-row"><button class="button primary" type="submit">Authorize access</button></div>
+        </form>
+      </details>
+      <div class="tools">
+        <div><label for="search">Find user</label><input id="search" type="search" placeholder="Search by email" autocomplete="off"></div>
+        <div><label for="filter">Status</label><select id="filter"><option value="all">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="disabled">Disabled</option></select></div>
+      </div>
+      <div id="user-list"></div>
+    </section>
+    <section id="apps" hidden>
+      <div class="pagehead"><div><h1>Apps</h1><p>Application connected to this console.</p></div></div>
+      <div class="card">
+        <div class="pagehead"><div><h2>LUMÉ Studio</h2><p id="app-release"></p></div><span class="badge">Staging</span></div>
+        <p class="hint">Permissions in this console apply only to LUMÉ Studio.</p>
+        <div class="action-row"><button class="button primary" type="button" id="open-lume">Open LUMÉ Studio</button></div>
+      </div>
+    </section>
+    <section id="activity" hidden>
+      <div class="pagehead"><div><h1>Activity</h1><p>Access changes recorded on the server.</p></div><button class="button" id="activity-refresh" type="button">Refresh</button></div>
+      <ul class="card timeline" id="activity-list"></ul>
+      <p class="hint">Recent access history is retained.</p>
+    </section>
+    <section id="settings" hidden>
+      <div class="pagehead"><div><h1>Settings</h1><p>Identity and session for this console.</p></div></div>
+      <div class="card" id="session-settings"></div>
+      <div class="card" id="settings-proof"></div>
+      <button class="button danger" id="settings-logout" type="button">Sign out</button>
+    </section>
+  </div>
+  <section id="lab" hidden><div class="card"><h1>LUMÉ Studio</h1><p>Private access.</p><button class="button" id="logout" type="button">Sign out</button></div></section>
+</main>
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+  <h2 id="confirm-title"></h2><p id="confirm-body"></p>
+  <div class="action-row"><button type="button" class="button" id="cancel-confirm" autofocus>Cancel</button><button type="button" class="button danger" id="accept-confirm"></button></div>
+</dialog>
+<script>
+const config={clientId:'',endpoint:'https://script.google.com/macros/s/AKfycbxn31NFkslPCjkiFE2jmbhUAzfInYXdne5n3TPOq5fS2pRQU4sJGWCzO5EBUeRBznB5/exec'};
+const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
+let session='',expiry=0,device=null,mode=false,busy=false,epoch=0,renewing=null;
+let hostedFrame=null,hostedRolee='';
+const googleChallengeLifetime=175000;
+function dbOp(mode,op){return new Promise((resolve,reject)=>{const r=indexedDB.open('ogx-lume-staging-access-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('device');r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Storage busy'));r.onsuccess=()=>{const db=r.result;try{const tx=db.transaction('device',mode),req=op(tx.objectStore('device'));let val;req.onsuccess=()=>val=req.result;tx.oncomplete=()=>{db.close();resolve(val)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Storage unavailable'))}}catch(e){db.close();reject(e)}}})}
+const readDevice=()=>dbOp('readonly',s=>s.get('active')),writeDevice=d=>dbOp('readwrite',s=>s.put(d,'active')),deleteDevice=()=>dbOp('readwrite',s=>s.delete('active'));
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function request(action,fields={}){if(!/^https:\/\/script\.google\.com\/macros\/s\/[-_A-Za-z0-9]+\/exec$/.test(config.endpoint))throw Error('Staging backend unavailable.');const r=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields}),cache:'no-store',credentials:'omit'});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Connection error');return j}
+function accept(r,m){
+  session=r.session;expiry=Date.now()+r.expiresIn*1000;mode=m;
+  account=r.profile;
+  presentIdentity();
+}
+async function resume(d){if(renewing)return renewing;const e=epoch;renewing=(async()=>{if(!d?.id||!d.key||d.key.extractable)throw Error('Unauthorized');const {nonce}=await request('a4Challenge',{id:d.id});const sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',d.key,new TextEncoder().encode('OGX-AUTH4|'+d.id+'|'+nonce));const r=await request('a4Resume',{id:d.id,nonce,signature:b64u(sig)});if(e!==epoch)throw Error('Unauthorized');accept(r,true);device=d})();try{await renewing}finally{renewing=null}}
+async function register(){const k=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['sign','verify']);await writeDevice({id:null,key:k.privateKey});const saved=await readDevice();if(!saved?.key||saved.key.extractable)throw Error('Storage unavailable');const pub=await crypto.subtle.exportKey('jwk',k.publicKey);const r=await request('a4Register',{session,modulus:pub.n});accept(r,true);device={id:r.deviceId,key:k.privateKey};await writeDevice(device)}
+async function rpc(action,fields={}){if(Date.now()>=expiry-5000){if(!device)throw Error('Unauthorized');await resume(device)}const run=()=>request(mode?'a4'+action[0].toUpperCase()+action.slice(1):action,{session,...fields});try{return await run()}catch(e){if(e.message!=='Unauthorized'||!device)throw e;await resume(device);return await run()}}
+const destinations = ['users','apps','activity','settings'];
+const navButtons = [...$('nav').querySelectorAll('button')];
+const states = {active:'Active', suspended:'Suspended', disabled:'Disabled'};
+const activityLabels = {
+  active:'Access activated', suspended:'Access suspended', disabled:'Access disabled',
+  authorize:'Authorized user', permissions:'Permissions updated', revoke:'Sessions and devices revoked',
+};
+const errors = {
+  Unauthorized:'Your access is no longer valid. Sign in again.',
+  'Revision conflict':'Another change arrived first. Review the updated information.',
+  'Reauthentication required':'Confirm your identity with Google to continue.',
+  'Already authorized':'This account is already authorized.',
+  'Write forbidden':'This account does not have write permission.',
+  'Verification unavailable':'Google verification is unavailable. Try again.',
+  'Invalid request':'Review the information before continuing.',
+};
+const consequences = {
+  active:'They can sign in again with Google. Previous sessions and devices remain revoked.',
+  suspended:'Access is paused. Sessions and remembered devices will be revoked. Reactivate the account to allow sign-in.',
+  disabled:'Access is disabled, sessions and remembered devices revoked. Records and permissions are retained. Reactivation is available.',
+  revoke:'Sessions and remembered devices are revoked. Status and permissions are retained. An active account can sign in again with Google.',
+};
+const dateFormat = new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'});
+const when = time => time ? dateFormat.format(time) : 'No activity yet';
+const message = error => errors[error.message] || error.message || 'Unable to complete';
+const consoleRoute = ()=>new URLSearchParams(location.search).get('view') === 'console';
+
+let account = null, snapshot = null, selectedTab = 'users';
+const expanded = new Set();
+
+function element(parent, tag, text = '', cls = '') {
+  const node=document.createElement(tag);
+  node.className=cls;
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+
+function button(parent, title, execute, cls = '') {
+  const control=element(parent,'button',title,'button '+cls);
+  control.type='button';
+  control.onclick=execute;
+  return control;
+}
+
+function permission(parent, title, checked) {
+  const label=element(parent,'label','','check');
+  const check=element(label,'input');
+  check.type='checkbox';
+  check.checked=checked;
+  label.append(document.createTextNode(title));
+  return check;
+}
+
+function presentIdentity() {
+  $('identity').hidden=!account;
+  $('email').textContent=account?.email || '';
+  $('identity-role').textContent=account ? account.role==='admin' ? 'Administrator' : 'Authorized user' : '';
+}
+
+function confirmChange(title, outcome, acceptText) {
+  const dialog=$('confirm');
+  $('confirm-title').textContent=title;
+  $('confirm-body').textContent=outcome;
+  $('accept-confirm').textContent=acceptText;
+  return new Promise(resolve=>{
+    dialog.addEventListener('close',()=>resolve(dialog.returnValue==='accept'),{once:true});
+    dialog.returnValue='cancel';
+    dialog.showModal();
+  });
+}
+$('cancel-confirm').onclick=()=>$('confirm').close('cancel');
+$('accept-confirm').onclick=()=>$('confirm').close('accept');
+
+function resetView() {
+  closeHosted();
+  $('console').hidden=true;
+  $('nav').hidden=true;
+  $('lab').hidden=true;
+  $('user-list').replaceChildren();
+  $('activity-list').replaceChildren();
+  snapshot=null;
+  account=null;
+  presentIdentity();
+  expanded.clear();
+  $('search').value='';
+  $('filter').value='all';
+  $('invite-form').reset();
+  $('invite').open=false;
+}
+
+async function enter() {
+  const me=await rpc('profile');
+  account=me.profile;
+  presentIdentity();
+  if(consoleRoute()&&account.role==='admin') {
+    snapshot=await rpc('admin',{op:'view'});
+    $('nav').hidden=false;
+    $('console').hidden=false;
+    selectTab('users');
+  } else {
+    if(consoleRoute())throw Error('Unauthorized');
+    await openLume();
+  }
+  $('login').hidden=true;
+  status('');
+}
+
+function selectTab(tab) {
+  selectedTab=tab;
+  for(const id of destinations) $(id).hidden=id!==tab;
+  for(const control of navButtons) {
+    if(control.dataset.view===tab) control.setAttribute('aria-current','page');
+    else control.removeAttribute('aria-current');
+  }
+  if(tab==='users') drawUsers();
+  if(tab==='activity') drawActivity();
+  if(tab==='settings') drawSettings();
+  if(tab==='apps') $('app-release').textContent=account.release==='OGX-ACCESS-MANAGER'
+    ? 'Access Manager · verified connection' : 'Connection verified';
+}
+for(const control of navButtons) control.onclick=()=>{
+  if(busy) return;
+  status('');
+  selectTab(control.dataset.view);
+  window.scrollTo(0,0);
+};
+
+function proofBox(container) {
+  container.replaceChildren();
+  if(snapshot.fresh) return;
+  const line=element(container,'div','','note');
+  element(line,'p','Confirm your identity with Google to manage permissions or access.');
+  const target=element(line,'div','','google-proof');
+  const start=button(line,'Confirm identity',()=>run(()=>verifyAdmin(target,start)));
+}
+
+async function verifyAdmin(container,start) {
+  if(!window.google?.accounts?.id) throw Error('Google is unavailable.');
+  if(Date.now()>=expiry-5000) {
+    if(!device) throw Error('Unauthorized');
+    await resume(device);
+  }
+  const current={session,mode:mode?'device':'temporary'};
+  const deadline=Date.now()+googleChallengeLifetime;
+  const {nonce,clientId}=await request('challenge',{...current,purpose:'admin'});
+  config.clientId=clientId;
+  container.replaceChildren();
+  const target=element(container,'div');
+  start.hidden=true;
+  let pending=false;
+  const reset=()=>{
+    container.replaceChildren();
+    start.hidden=false;
+    start.textContent='Generate new confirmation';
+  };
+  const timer=setTimeout(()=>{
+    if(!target.isConnected||pending) return;
+    reset();
+    status('Google confirmation expired. Generate another to continue.');
+  },Math.max(0,deadline-Date.now()));
+  google.accounts.id.initialize({
+    client_id:config.clientId, nonce, auto_select:false,
+    callback:reply=>{
+      if(!target.isConnected||pending) return;
+      if(Date.now()>=deadline||current.session!==session) {
+        reset();
+        status('Generate a new Google confirmation to continue.');
+        return;
+      }
+      pending=true;
+      clearTimeout(timer);
+      run(async()=>{
+        status('Verifying your identity…');
+        try {
+          await request('adminProof',{...current,nonce,credential:reply.credential});
+          await updateConsole('Identity confirmed.');
+        } catch(error) {
+          reset();
+          if(error.message==='Unauthorized') {
+            status('Confirmation was rejected. Try again with your administrator account.');
+            return;
+          }
+          throw error;
+        }
+      });
+    },
+  });
+  google.accounts.id.renderButton(target,{theme:'outline',size:'large'});
+  status('Select your administrator account and wait for confirmation.');
+}
+
+async function updateConsole(notice='Information refreshed.') {
+  snapshot=await rpc('admin',{op:'view'});
+  selectTab(selectedTab);
+  status(notice);
+}
+$('console-refresh').onclick=$('activity-refresh').onclick=()=>run(()=>updateConsole());
+
+async function change(fields, notice) {
+  await run(async()=>{
+    try {
+      snapshot=await rpc('admin',{rev:snapshot.rev,...fields});
+      if(fields.op==='authorize') {
+        $('invite-form').reset();
+        $('invite').open=false;
+      }
+      selectTab(selectedTab);
+      status(notice);
+    } catch(error) {
+      if(['Revision conflict','Reauthentication required'].includes(error.message)) {
+        await updateConsole('');
+      }
+      throw error;
+    }
+  });
+}
+
+$('invite-form').onsubmit=event=>{
+  event.preventDefault();
+  change({
+    op:'authorize',email:$('invite-email').value,read:$('invite-read').checked,write:$('invite-write').checked,
+  },'Authorized user.');
+};
+
+function drawUsers() {
+  const count=snapshot.users.length;
+  $('user-count').textContent=count===1?'1 authorized account':count+' authorized accounts';
+  $('invite').hidden=!snapshot.fresh;
+  proofBox($('users-proof'));
+  filterUsers();
+}
+
+function filterUsers() {
+  const list=$('user-list');
+  const search=$('search').value.trim().toLowerCase();
+  const state=$('filter').value;
+  list.replaceChildren();
+  const filtered=snapshot.users.filter(user=>user.email.toLowerCase().includes(search) &&
+    (state==='all'||user.access===state));
+  if(!filtered.length) element(list,'p','No users match these filters.','card hint');
+  for(const user of filtered) drawUser(list,user);
+}
+$('search').oninput=$('filter').onchange=()=>{if(snapshot) filterUsers();};
+
+function drawUser(list,user) {
+  const card=element(list,'details','','card');
+  card.open=expanded.has(user.id);
+  card.ontoggle=()=>card.open?expanded.add(user.id):expanded.delete(user.id);
+  const summary=element(card,'summary');
+  const title=element(summary,'span','','user-key');
+  element(title,'strong',user.email);
+  const deviceCount = user.devices.length;
+  element(title,'small',!user.linked ? 'Awaiting first sign-in' : deviceCount === 1
+    ? '1 remembered device' : deviceCount+' remembered devices');
+  const pill=element(summary,'span',states[user.access],'badge');
+  pill.dataset.state=user.access;
+  const body=element(card,'div','','inside');
+  element(body,'p','Last sign-in · '+when(user.last),'hint');
+
+  if(snapshot.fresh) {
+    const read=permission(body,'Read',user.read);
+    const write=permission(body,'Write',user.write);
+    element(body,'p','Read permite ver sus registros. Write permite guardar. Los cambios se aplican en la siguiente solicitud.','hint');
+    button(body,'Save permissions',()=>change({
+      op:'permissions',target:user.id,read:read.checked,write:write.checked,
+    },'Permissions updated.'),'primary');
+    const actions=element(body,'div','','action-row');
+    for(const [access,title] of [['active','Reactivate'],['suspended','Suspend'],['disabled','Disable']]) {
+      if(user.access===access) continue;
+      button(actions,title,async()=>{
+        if(await confirmChange(title+' · '+user.email,consequences[access],title)) {
+          await change({op:'status',target:user.id,access},activityLabels[access]+'.');
+        }
+      },access==='disabled'?'danger':'');
+    }
+    button(actions,'Revoke sessions and devices',async()=>{
+      if(await confirmChange('Revoke access · '+user.email,consequences.revoke,'Revoke access')) {
+        await change({op:'revoke',target:user.id},'Access revoked.');
+      }
+    },'danger');
+  } else {
+    element(body,'p','Read '+(user.read?'enabled':'disabled')+' · Write '+(user.write?'enabled':'disabled'),'hint');
+  }
+
+  if(user.devices.length) {
+    const devices=element(body,'ul','','device-list');
+    user.devices.forEach((device,index)=>element(devices,'li','Device '+(index+1)+' · Last used '+when(device.last)));
+  }
+}
+
+function drawActivity() {
+  const list=$('activity-list');
+  list.replaceChildren();
+  if(!snapshot.events.length) element(list,'li','No changes recorded yet.','hint');
+  for(const event of snapshot.events) {
+    const row=element(list,'li');
+    element(row,'strong',activityLabels[event.access||event.op]||'Access change');
+    element(row,'div',event.email,'activity-email');
+    const time=element(row,'time',when(event.time)+' · Chicago');
+    time.dateTime=new Date(event.time).toISOString();
+  }
+}
+
+function drawSettings() {
+  const card=$('session-settings');
+  card.replaceChildren();
+  const items=[
+    ['Account',account.email],['Role','Administrator'],
+    ['Device',mode?'Remembered':'Temporary session'],
+    ['Current session',new Date(expiry).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'})+' · Chicago'],
+  ];
+  for(const [key,value] of items) {
+    const row=element(card,'div','','setting');
+    element(row,'span',key);
+    element(row,'strong',value);
+  }
+  element(card,'p',mode?'The session renews while this device remains authorized.':'Sign in again with your Google account.','hint');
+  const panel=$('settings-proof');
+  panel.replaceChildren();
+  if(snapshot.fresh) element(panel,'p','Identity confirmed for administrative changes.');
+  else {
+    element(panel,'h2','Identity confirmation');
+    proofBox(element(panel,'div'));
+  }
+}
+
+// The full application runs on this HTTPS origin. The trusted app frame
+// exchanges requests/results with its parent, while OGX holds credentials.
+function closeHosted(){
+ if(hostedFrame)hostedFrame.remove();hostedFrame=null;hostedRolee='';document.body.classList.remove('hosted');
+}
+function showHosted(html,role){
+ closeHosted();
+ if(typeof html!=='string'||!html.startsWith('<!doctype html>'))throw Error('Frontend unavailable');
+ hostedRolee=role;
+ const frame=document.createElement('iframe');frame.id='lumeHostedFrame';frame.title='LUMÉ Studio';
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-modals allow-downloads');
+ hostedFrame=frame;document.body.classList.add('hosted');frame.srcdoc=html;document.body.append(frame);
+ document.title='LUMÉ Studio · TEST ONLY';
+}
+async function hostedRequest(method,args){
+ if(Date.now()>=expiry-5000){if(!device)throw Error('Unauthorized');await resume(device)}
+ const perform=()=>request('lumeRpc',{session,method,args});
+ try{return await perform()}catch(error){
+  if(error.message!=='Unauthorized'||!device)throw error;
+  await resume(device);return perform();
+ }
+}
+window.addEventListener('message',async event=>{
+ const frame=hostedFrame,data=event.data;
+ if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin||data?.kind!=='lume-request'||typeof data.id!=='string'||typeof data.method!=='string'||!Array.isArray(data.args))return;
+ const reply=(ok,value,error)=>{if(hostedFrame===frame)event.source.postMessage({kind:'lume-result',id:data.id,ok,value,error},location.origin)};
+ try{
+  if(data.method==='frontendRolee'){reply(true,hostedRolee);return}
+  if(data.method==='manageAccess'){
+   if(hostedRolee!=='admin')throw Error('Unauthorized');
+   snapshot=await rpc('admin',{op:'view'});reply(true,true);closeHosted();history.replaceState(null,'','?view=console');document.title='OGX Access Manager';$('nav').hidden=false;$('console').hidden=false;selectTab('users');return;
+  }
+  if(data.method==='signOut'){
+   await rpc('logout');reply(true,true);history.replaceState(null,'',location.pathname);await exit('Signed out.');return;
+  }
+  const response=await hostedRequest(data.method,data.args);reply(true,response.value);
+ }catch(error){
+  reply(false,undefined,error.message||'Operation unavailable.');
+  if(error.message==='Unauthorized'){history.replaceState(null,'',location.pathname);await exit(message(error))}
+ }
+});
+async function openLume(){
+ if(Date.now()>=expiry-5000){if(!device)throw Error('Unauthorized');await resume(device)}
+ const result=await request('lumeFrontend',{session});
+ history.replaceState(null,'',location.pathname);showHosted(result.html,result.role);
+}
+$('open-lume').onclick=()=>run(openLume);
+
+async function login(notice='') {
+  const current=++epoch;
+  resetView();
+  $('login').hidden=false;
+  $('google').replaceChildren();
+  $('retry').hidden=true;
+  status(notice || 'Preparing secure access…');
+  try {
+    const deadline=Date.now()+googleChallengeLifetime;
+    const {nonce,clientId}=await request('challenge');
+    config.clientId=clientId;
+    for(let i=0;i<50&&!window.google?.accounts?.id;i++) await new Promise(resolve=>setTimeout(resolve,100));
+    if(current!==epoch) return;
+    if(!window.google?.accounts?.id) throw Error('Google is unavailable. Please retry.');
+    let pending=false;
+    const expire=()=>{
+      $('google').replaceChildren();
+      $('retry').hidden=false;
+      status('Request expired. Retry to generate a new one.');
+    };
+    const timer=setTimeout(()=>{
+      if(current===epoch&&!pending&&!session) expire();
+    },Math.max(0,deadline-Date.now()));
+    google.accounts.id.initialize({
+      client_id:config.clientId, nonce, auto_select:false,
+      callback:async result=>{
+        if(current!==epoch||pending) return;
+        if(Date.now()>=deadline) { expire(); return; }
+        pending=true;
+        clearTimeout(timer);
+        $('google').replaceChildren();
+        status('Verifying your access…');
+        try {
+          accept(await request('login',{nonce,credential:result.credential}),false);
+          if($('trust').checked) {
+            try { await register(); } catch {
+              // Keep a useful temporary session if the browser cannot persist a key.
+              if (!device) try { await deleteDevice(); } catch {}
+            }
+          }
+          await enter();
+        } catch(error) {
+          session='';expiry=0;account=null;
+          presentIdentity();
+          status(message(error));
+          $('retry').hidden=false;
+        } finally { pending=false; }
+      },
+    });
+    google.accounts.id.renderButton($('google'),{theme:'outline',size:'large'});
+    status(notice || 'Select an authorized account.');
+  } catch(error) {
+    status(message(error));
+    $('retry').hidden=false;
+  }
+}
+
+async function exit(notice) {
+  try { await deleteDevice(); } catch {}
+  device=null;session='';expiry=0;mode=false;
+  await login(notice);
+}
+
+async function run(operation) {
+  if(busy) return;
+  busy=true;
+  $('console').inert=true;
+  $('lab').inert=true;
+  try { await operation(); }
+  catch(error) {
+    if(error.message==='Unauthorized') await exit(message(error));
+    else status(message(error));
+  } finally {
+    busy=false;
+    $('console').inert=false;
+    $('lab').inert=false;
+  }
+}
+
+$('logout').onclick=$('settings-logout').onclick=()=>run(async()=>{
+  // Logout needs the current remembered session even if its original temporary token expired.
+  await rpc('logout');
+  await exit('Signed out.');
+});
+$('retry').onclick=()=>login();
+
+(async()=>{
+  try {
+    const remembered=await readDevice();
+    if(remembered?.id) {
+      await resume(remembered);
+      await enter();
+      return;
+    }
+  } catch(error) {
+    if(error.message==='Unauthorized') { await exit(message(error));return; }
+    $('login').hidden=false;
+    $('retry').hidden=false;
+    status('Unable to synchronize. '+message(error));
+    return;
+  }
+  await login();
+})();
+</script>
+</body>
+</html>
