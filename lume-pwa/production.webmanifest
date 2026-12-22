@@ -1,0 +1,25 @@
+{
+  "name": "LUMÉ Studio",
+  "short_name": "LUMÉ Studio",
+  "id": "/mi-prestamo-frontend-lab/lume-studio.html",
+  "start_url": "/mi-prestamo-frontend-lab/lume-studio.html",
+  "scope": "/mi-prestamo-frontend-lab/lume-studio.html",
+  "display": "standalone",
+  "theme_color": "#faf7f2",
+  "background_color": "#faf7f2",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "lume-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "lume-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
