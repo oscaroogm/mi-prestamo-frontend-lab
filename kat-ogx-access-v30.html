@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-JsOVsZnF085t+ew+4r4U8Wgymt/LqexAe6NdHZlxL0M=' 'sha256-ieb1NOx+qOkVNf10Za1PLuUUqGs058YAeTOiPHqBqGQ=' 'sha256-z4T6OdZ4Ee0GUfr9RC/9seFdw3Cxquef62Hl2NmSReM=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-zE7S6BNwBel/NXPfHGNIhfH7ceDIg7PUP6ggdYRjLu4=' 'sha256-ieb1NOx+qOkVNf10Za1PLuUUqGs058YAeTOiPHqBqGQ=' 'sha256-z4T6OdZ4Ee0GUfr9RC/9seFdw3Cxquef62Hl2NmSReM=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.googleusercontent.com">
 <title>OGX Access Manager</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#152a27;--muted:#516662;--line:#d8e2de;--accent:#0c5b49;--dark:#142a27;--soft:#e1eee8;--danger:#a0302b;--radius:15px}
@@ -211,7 +211,9 @@ const consequences = {
 const dateFormat = new Intl.DateTimeFormat('es-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'});
 const when = time => time ? dateFormat.format(time) : 'Aún sin actividad';
 const message = error => errors[error.message] || error.message || 'No se pudo completar';
+const centralConsole = 'https://oscaroogm.github.io/mi-prestamo-frontend-lab/ogx-auth4.html';
 const consoleRoute = ()=>new URLSearchParams(location.search).get('view') === 'console';
+if (consoleRoute()) location.replace(centralConsole);
 
 let account = null, snapshot = null, selectedTab = 'users';
 const expanded = new Set();
@@ -281,13 +283,10 @@ async function enter() {
   const me=await rpc('profile');
   account=me.profile;
   presentIdentity();
-  if(consoleRoute()&&account.role==='admin') {
-    snapshot=await rpc('admin',{op:'view'});
-    $('nav').hidden=false;
-    $('console').hidden=false;
-    selectTab('users');
+  if(consoleRoute()) {
+    location.replace(centralConsole);
+    return;
   } else {
-    if(consoleRoute())throw Error('Unauthorized');
     await openKat();
   }
   $('login').hidden=true;
@@ -551,7 +550,7 @@ window.addEventListener('message',async event=>{
   if(data.method==='frontendRole'){reply(true,hostedRole);return}
   if(data.method==='manageAccess'){
    if(hostedRole!=='admin')throw Error('Unauthorized');
-   snapshot=await rpc('admin',{op:'view'});reply(true,true);closeHosted();history.replaceState(null,'','?view=console');document.title='OGX Access Manager';$('nav').hidden=false;$('console').hidden=false;selectTab('users');return;
+   await rpc('admin',{op:'view'});reply(true,true);location.assign(centralConsole);return;
   }
   const response=await hostedAdminRequest(data.method,data.args);
   reply(true,response.value);

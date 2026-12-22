@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-4m5PH0LN36OlBy26BusRnyDFSDSRAnR9dlxh1Fb1QmQ=' https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://*.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-O6AKrbSLrSi0SKrDKB1DxhtnrBoPzkf4Omhj3QDVO6c=' https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://*.googleusercontent.com">
 <title>OGX Access Manager</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#152a27;--muted:#516662;--line:#d8e2de;--accent:#0c5b49;--dark:#142a27;--soft:#e1eee8;--danger:#a0302b;--radius:15px}
@@ -100,6 +100,7 @@ dialog p{margin-top:8px;overflow-wrap:anywhere}
     <button type="button" data-view="activity" aria-controls="activity">Actividad</button>
     <button type="button" data-view="settings" aria-controls="settings">Ajustes</button>
   </nav>
+  <div class="wrap"><label for="app-select">Aplicación · Staging</label><select id="app-select"></select><a class="button" id="return-app">Abrir aplicación</a></div>
   <p class="wrap" id="status" role="status">Verificando acceso…</p>
 </header>
 <main class="wrap">
@@ -142,11 +143,7 @@ dialog p{margin-top:8px;overflow-wrap:anywhere}
     </section>
     <section id="apps" hidden>
       <div class="pagehead"><div><h1>Apps</h1><p>Entorno conectado a esta consola.</p></div></div>
-      <div class="card">
-        <div class="pagehead"><div><h2>Auth Lab 4</h2><p id="app-release"></p></div><span class="badge">Staging</span></div>
-        <p class="hint">Los registros ficticios quedan en una vista aparte. Los permisos editados en Usuarios se aplican a esta app.</p>
-        <div class="action-row"><a class="button" href="?view=records">Abrir registros ficticios</a></div>
-      </div>
+      <div class="card" id="registered-apps"></div>
     </section>
     <section id="activity" hidden>
       <div class="pagehead"><div><h1>Actividad</h1><p>Cambios de acceso registrados en el servidor.</p></div><button class="button" id="activity-refresh" type="button">Actualizar</button></div>
@@ -160,31 +157,27 @@ dialog p{margin-top:8px;overflow-wrap:anywhere}
       <button class="button danger" id="settings-logout" type="button">Cerrar sesión</button>
     </section>
   </div>
-  <section id="lab" hidden>
-    <div class="pagehead"><div><h1>Registros ficticios</h1><p id="lab-caption"></p></div><span class="badge">Staging</span></div>
-    <div class="action-row"><a class="button" id="back-console" href="?view=console" hidden>Volver a la consola</a><button class="button" id="refresh" type="button">Actualizar registros</button><button class="button" id="logout" type="button">Cerrar sesión</button></div>
-    <form class="card" id="form">
-      <label for="value">Número de prueba</label>
-      <input id="value" type="number" required min="-1000000" max="1000000" step="any" value="777">
-      <div class="action-row"><button class="button primary" id="save" type="submit">Guardar registro</button></div>
-    </form>
-    <ul class="card record-list" id="records"></ul>
-  </section>
+  
 </main>
 <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
   <h2 id="confirm-title"></h2><p id="confirm-body"></p>
   <div class="action-row"><button type="button" class="button" id="cancel-confirm" autofocus>Cancelar</button><button type="button" class="button danger" id="accept-confirm"></button></div>
 </dialog>
 <script>
-const config={clientId:'487539299560-00845e4kc05c6i4l9epa28lqthau3sgd.apps.googleusercontent.com',endpoint:'https://script.google.com/macros/s/AKfycbzx7I3m73hjVrTLBYJ8hcoYYVjk_kvMBkJbL7C9G1EjHToiY0uCkLRSlP94UJ5TzXaxMg/exec'};
+const applications=Object.freeze({"kat":{"name":"KAT Cleaning","endpoint":"https://script.google.com/macros/s/AKfycbzS1TbdQQqU7of09ZJlozJBkQd5hDCxPyHsb30jvtLozE1kDnolAEMgSLry54Biue-sdQ/exec","entry":"https://oscaroogm.github.io/mi-prestamo-frontend-lab/kat-ogx-access-v30.html"},"lume":{"name":"LUMÉ Studio","endpoint":"https://script.google.com/macros/s/AKfycbxn31NFkslPCjkiFE2jmbhUAzfInYXdne5n3TPOq5fS2pRQU4sJGWCzO5EBUeRBznB5/exec","entry":"https://oscaroogm.github.io/mi-prestamo-frontend-lab/lume-ogx-access-v18.html"}});
+const requestedApp=new URLSearchParams(location.search).get('app');
+const applicationId=Object.hasOwn(applications,requestedApp)?requestedApp:'kat';
+const application=applications[applicationId];
+const config={clientId:'',endpoint:application.endpoint};
 const $=id=>document.getElementById(id),status=s=>$('status').textContent=s;
 let session='',expiry=0,device=null,mode=false,busy=false,epoch=0,renewing=null;
 const googleChallengeLifetime=175000;
-function dbOp(mode,op){return new Promise((resolve,reject)=>{const r=indexedDB.open('ogx-auth4-isolated',1);r.onupgradeneeded=()=>r.result.createObjectStore('device');r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Almacenamiento ocupado'));r.onsuccess=()=>{const db=r.result;try{const tx=db.transaction('device',mode),req=op(tx.objectStore('device'));let val;req.onsuccess=()=>val=req.result;tx.oncomplete=()=>{db.close();resolve(val)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Almacenamiento no disponible'))}}catch(e){db.close();reject(e)}}})}
+function dbOp(mode,op){return new Promise((resolve,reject)=>{const r=indexedDB.open('ogx-central-staging-'+applicationId,1);r.onupgradeneeded=()=>r.result.createObjectStore('device');r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Almacenamiento ocupado'));r.onsuccess=()=>{const db=r.result;try{const tx=db.transaction('device',mode),req=op(tx.objectStore('device'));let val;req.onsuccess=()=>val=req.result;tx.oncomplete=()=>{db.close();resolve(val)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Almacenamiento no disponible'))}}catch(e){db.close();reject(e)}}})}
 const readDevice=()=>dbOp('readonly',s=>s.get('active')),writeDevice=d=>dbOp('readwrite',s=>s.put(d,'active')),deleteDevice=()=>dbOp('readwrite',s=>s.delete('active'));
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function request(action,fields={}){if(!/^https:\/\/script\.google\.com\/macros\/s\/[-_A-Za-z0-9]+\/exec$/.test(config.endpoint))throw Error('Backend de pruebas aún no desplegado.');const r=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields}),cache:'no-store',credentials:'omit'});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Error de conexión');return j}
 function accept(r,m){
+  if(r.profile?.role!=='admin') throw Error('Unauthorized');
   session=r.session;expiry=Date.now()+r.expiresIn*1000;mode=m;
   account=r.profile;
   presentIdentity();
@@ -217,7 +210,17 @@ const consequences = {
 const dateFormat = new Intl.DateTimeFormat('es-US',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Chicago'});
 const when = time => time ? dateFormat.format(time) : 'Aún sin actividad';
 const message = error => errors[error.message] || error.message || 'No se pudo completar';
-const recordsRoute = new URLSearchParams(location.search).get('view') === 'records';
+const selector=$('app-select');
+for(const [id,app] of Object.entries(applications)) {
+  const option=document.createElement('option'); option.value=id;option.textContent=app.name;selector.append(option);
+  const row=document.createElement('p');const link=document.createElement('a');link.href='?app='+id;link.textContent=app.name;row.append(link);$('registered-apps').append(row);
+}
+selector.value=applicationId;
+selector.onchange=()=>{ if(Object.hasOwn(applications,selector.value)) location.assign('?app='+selector.value); };
+$('return-app').href=application.entry;
+$('return-app').textContent='Abrir '+application.name;
+$('users').querySelector('h1').textContent='Usuarios · '+application.name;
+$('activity').querySelector('h1').textContent='Actividad · '+application.name;
 
 let account = null, snapshot = null, selectedTab = 'users', pendingRecord = null;
 const expanded = new Set();
@@ -269,8 +272,6 @@ $('accept-confirm').onclick=()=>$('confirm').close('accept');
 function resetView() {
   $('console').hidden=true;
   $('nav').hidden=true;
-  $('lab').hidden=true;
-  $('records').replaceChildren();
   $('user-list').replaceChildren();
   $('activity-list').replaceChildren();
   snapshot=null;
@@ -281,22 +282,17 @@ function resetView() {
   $('filter').value='all';
   $('invite-form').reset();
   $('invite').open=false;
-  pendingRecord=null;
 }
 
 async function enter() {
   const me=await rpc('profile');
   account=me.profile;
   presentIdentity();
-  if(account.role==='admin'&&!recordsRoute) {
-    snapshot=await rpc('admin',{op:'view'});
-    $('nav').hidden=false;
-    $('console').hidden=false;
-    selectTab('users');
-  } else {
-    renderRecords(await rpc('list'));
-    $('lab').hidden=false;
-  }
+  if(account.role!=='admin') throw Error('Unauthorized');
+  snapshot=await rpc('admin',{op:'view'});
+  $('nav').hidden=false;
+  $('console').hidden=false;
+  selectTab('users');
   $('login').hidden=true;
   status('');
 }
@@ -311,8 +307,7 @@ function selectTab(tab) {
   if(tab==='users') drawUsers();
   if(tab==='activity') drawActivity();
   if(tab==='settings') drawSettings();
-  if(tab==='apps') $('app-release').textContent=account.release==='OGX-ACCESS-MANAGER'
-    ? 'Access Manager · conexión verificada' : 'Conexión verificada';
+
 }
 for(const control of navButtons) control.onclick=()=>{
   if(busy) return;
@@ -338,7 +333,9 @@ async function verifyAdmin(container,start) {
   }
   const current={session,mode:mode?'device':'temporary'};
   const deadline=Date.now()+googleChallengeLifetime;
-  const {nonce}=await request('challenge',{...current,purpose:'admin'});
+  const {nonce,clientId}=await request('challenge',{...current,purpose:'admin'});
+  if(!clientId)throw Error('Verification unavailable');
+  config.clientId=clientId;
   container.replaceChildren();
   const target=element(container,'div');
   start.hidden=true;
@@ -463,7 +460,7 @@ function drawUser(list,user) {
     for(const [access,title] of [['active','Activar'],['suspended','Suspender'],['disabled','Desactivar']]) {
       if(user.access===access) continue;
       button(actions,title,async()=>{
-        if(await confirmChange(title+' · '+user.email,consequences[access],title)) {
+        if(await confirmChange(title+' · '+application.name+' · '+user.email,consequences[access],title)) {
           await change({op:'status',target:user.id,access},activityLabels[access]+'.');
         }
       },access==='disabled'?'danger':'');
@@ -519,18 +516,6 @@ function drawSettings() {
   }
 }
 
-function renderRecords(result) {
-  $('back-console').hidden=account.role!=='admin';
-  $('lab-caption').textContent=account.role==='admin'?'Vista de todos los registros de prueba.':'Vista de tus registros de prueba.';
-  $('form').hidden=result.canWrite===false;
-  const list=$('records');
-  list.replaceChildren();
-  if(!result.records.length) element(list,'li',result.canRead===false?'Lectura no habilitada.':'Sin registros.');
-  for(const item of result.records) {
-    element(list,'li',item.value+' · '+(item.owner==='mine'?'Mío':'Otro usuario')+' · '+when(Date.parse(item.date)));
-  }
-}
-
 async function login(notice='') {
   const current=++epoch;
   resetView();
@@ -540,7 +525,9 @@ async function login(notice='') {
   status(notice || 'Preparando acceso seguro…');
   try {
     const deadline=Date.now()+googleChallengeLifetime;
-    const {nonce}=await request('challenge');
+    const {nonce,clientId}=await request('challenge');
+    if(!clientId)throw Error('Verification unavailable');
+    config.clientId=clientId;
     for(let i=0;i<50&&!window.google?.accounts?.id;i++) await new Promise(resolve=>setTimeout(resolve,100));
     if(current!==epoch) return;
     if(!window.google?.accounts?.id) throw Error('Google no está disponible. Reintenta.');
@@ -596,36 +583,18 @@ async function exit(notice) {
 async function run(operation) {
   if(busy) return;
   busy=true;
-  $('console').inert=true;
-  $('lab').inert=true;
+  $('console').inert=true;selector.disabled=true;
   try { await operation(); }
   catch(error) {
     if(error.message==='Unauthorized') await exit(message(error));
     else status(message(error));
   } finally {
     busy=false;
-    $('console').inert=false;
-    $('lab').inert=false;
+    $('console').inert=false;selector.disabled=false;
   }
 }
 
-$('form').onsubmit=event=>{
-  event.preventDefault();
-  run(async()=>{
-    const value=Number($('value').value);
-    if(!pendingRecord||pendingRecord.value!==value) pendingRecord={value,requestId:crypto.randomUUID()};
-    try {
-      renderRecords(await rpc('add',pendingRecord));
-      pendingRecord=null;
-      status('Registro guardado.');
-    } catch(error) {
-      if(error.message==='Write forbidden') renderRecords(await rpc('list'));
-      throw error;
-    }
-  });
-};
-$('refresh').onclick=()=>run(async()=>{renderRecords(await rpc('list'));status('Registros actualizados.');});
-$('logout').onclick=$('settings-logout').onclick=()=>run(async()=>{
+$('settings-logout').onclick=()=>run(async()=>{
   // Logout needs the current remembered session even if its original temporary token expired.
   await rpc('logout');
   await exit('Sesión cerrada.');
