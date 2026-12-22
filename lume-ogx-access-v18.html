@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-thqGqbtMQ0D3jeZcZ8hwige73D3ywNcHG8U+nlR7nFU=' 'sha256-Th2P843kOOd76r2AsuE03UkpXEYItxd6eXZO5NWNWvw=' 'sha256-+azYPtDwmyUuE2SD9n0gk3ZkdgGXF1RZqIWSVIINeyU=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' blob: https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://*.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-2PUH1KtCnwxu/ZlDBzcOcThfkDntYeLgVc7d7Ovzllw=' 'sha256-Th2P843kOOd76r2AsuE03UkpXEYItxd6eXZO5NWNWvw=' 'sha256-+azYPtDwmyUuE2SD9n0gk3ZkdgGXF1RZqIWSVIINeyU=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' blob: https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://*.googleusercontent.com">
 <title>LUMÉ Staging</title>
 <link rel="manifest" href="./lume-pwa/staging.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./lume-pwa/lume-icon-180.png">
@@ -90,16 +90,18 @@ dialog p{margin-top:8px;overflow-wrap:anywhere}
   nav button{padding-inline:16px}main.wrap{padding-top:24px}.pagehead{margin-bottom:18px}.card{padding:16px}
   details.card{padding-inline:16px}
 }
+#christmasIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#173b30;color:#fff4dd;text-align:center;pointer-events:none;transition:opacity .45s;overflow:hidden}#christmasIntro:before{content:'';position:absolute;inset:-50px;background-image:radial-gradient(circle,#fff9 1px,transparent 2px),radial-gradient(circle,#fff6 1px,transparent 2px);background-size:53px 73px,91px 101px;animation:snowLume 5s linear infinite}#christmasIntro article{position:relative}#christmasIntro svg{width:90px;height:110px}#christmasIntro h1{font-family:Georgia,serif;font-size:44px;letter-spacing:8px;color:#fff4dd;margin:12px}#christmasIntro p{color:#efd5a4;font-size:19px}#christmasIntro .flame{transform-origin:45px 35px;animation:flameLume .8s infinite alternate}#christmasIntro .progress{height:2px;background:#dfbb75;animation:progressLume 3.5s linear forwards}@keyframes snowLume{to{transform:translateY(73px)}}@keyframes flameLume{to{transform:scale(.87,1.09)}}@keyframes progressLume{from{width:0}to{width:100%}}@media(prefers-reduced-motion:reduce){#christmasIntro *{animation:none!important}}
 body.hosted{overflow:hidden;margin:0;padding:0;background:#F1F5F6}
 #lumeHostedFrame{position:fixed;inset:0;border:0;width:100%;height:100%;height:100dvh;background:#F1F5F6;z-index:10}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<header>
+<div id="christmasIntro" role="status" aria-label="LUMÉ Studio · Verifying access"><article><svg viewBox="0 0 90 110"><path fill="#f7e4b5" d="M25 49h40v53H25z"/><path stroke="#9a7845" stroke-width="3" d="M45 49V36"/><path class="flame" fill="#f7b653" d="M45 3C24 25 34 40 45 40S66 25 45 3Z"/><path fill="#fff3c7" d="M45 20c-8 12-4 17 0 17s8-5 0-17"/></svg><h1>LUMÉ</h1><p>Merry Christmas, CEO!</p><div class="progress"></div></article></div>
+<header id="accessHeader" hidden>
   <div class="wrap top">
     <span class="mark" aria-hidden="true">OGX</span>
-    <span class="brand">Access Manager</span>
+    <span class="brand">LUMÉ Studio</span>
     <div class="identity" id="identity" hidden><strong id="email"></strong><span id="identity-role"></span></div>
   </div>
   <nav class="wrap" id="nav" aria-label="Console" hidden>
@@ -110,7 +112,7 @@ body.hosted{overflow:hidden;margin:0;padding:0;background:#F1F5F6}
   </nav>
   <p class="wrap" id="status" role="status">Verifying access…</p>
 </header>
-<main class="wrap">
+<main class="wrap" id="accessMain" hidden>
   <section class="card" id="login" hidden>
     <div class="pagehead"><div><h1>Private access</h1><p>Sign in with your authorized Google account.</p></div><span class="badge">Staging</span></div>
     <label class="check"><input id="trust" type="checkbox" checked> Remember this personal device</label>
@@ -268,6 +270,12 @@ function confirmChange(title, outcome, acceptText) {
 }
 $('cancel-confirm').onclick=()=>$('confirm').close('cancel');
 $('accept-confirm').onclick=()=>$('confirm').close('accept');
+
+function showAccessPrompt() {
+  $('christmasIntro').hidden=true;
+  $('accessHeader').hidden=false;
+  $('accessMain').hidden=false;
+}
 
 function resetView() {
   closeHosted();
@@ -530,7 +538,17 @@ function showHosted(html,role){
  hostedRole=role;
  const frame=document.createElement('iframe');frame.id='lumeHostedFrame';frame.title='LUMÉ Studio';
  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
- hostedFrame=frame;document.body.classList.add('hosted');frame.srcdoc=html;document.body.append(frame);
+ hostedFrame=frame;document.body.classList.add('hosted');
+ const opening=$('christmasIntro');
+ if(!opening.hidden) {
+  frame.addEventListener('load',()=>{
+   if(hostedFrame!==frame)return;
+   const originalIntro=frame.contentDocument?.getElementById('christmasIntro');
+   if(originalIntro)originalIntro.style.display='none';
+   opening.hidden=true;
+  },{once:true});
+ }
+ frame.srcdoc=html;document.body.append(frame);
  document.title='LUMÉ Studio · TEST ONLY';
 }
 async function hostedRequest(method,args){
@@ -570,6 +588,7 @@ $('open-lume').onclick=()=>run(openLume);
 async function login(notice='') {
   const current=++epoch;
   resetView();
+  showAccessPrompt();
   $('login').hidden=false;
   $('google').replaceChildren();
   $('retry').hidden=true;
@@ -664,6 +683,7 @@ $('retry').onclick=()=>login();
     }
   } catch(error) {
     if(error.message==='Unauthorized') { await exit(message(error));return; }
+    showAccessPrompt();
     $('login').hidden=false;
     $('retry').hidden=false;
     status('Unable to synchronize. '+message(error));
