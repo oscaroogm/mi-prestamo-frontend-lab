@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-dNGBx9iqeVuhljSWttkiFzZ4z01rW0xLpqJbushc4wg=' 'sha256-ieb1NOx+qOkVNf10Za1PLuUUqGs058YAeTOiPHqBqGQ=' 'sha256-z4T6OdZ4Ee0GUfr9RC/9seFdw3Cxquef62Hl2NmSReM=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.googleusercontent.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-GRkY1uyVddn9jgMHFySFzfsKyPGzXaHme8SLlLOkvN0=' 'sha256-UbDVFnBXIQc52iZcnghxn/kq6SXKpT68ocoSg6uBHno=' 'sha256-z4T6OdZ4Ee0GUfr9RC/9seFdw3Cxquef62Hl2NmSReM=' blob: https://accounts.google.com; style-src 'unsafe-inline' https://accounts.google.com; frame-src 'self' https://accounts.google.com; worker-src blob:; connect-src https://accounts.google.com https://script.google.com https://script.googleusercontent.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https://*.googleusercontent.com">
 <title>OGX Access Manager</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5f4;--surface:#fff;--ink:#152a27;--muted:#516662;--line:#d8e2de;--accent:#0c5b49;--dark:#142a27;--soft:#e1eee8;--danger:#a0302b;--radius:15px}
@@ -518,6 +518,23 @@ function drawSettings() {
 function closeHosted(){
  if(hostedFrame)hostedFrame.remove();hostedFrame=null;hostedRole='';hostedKind='';document.body.classList.remove('hosted');
 }
+// The app cannot run its own error handler if the browser blocks its script.
+// Keep the deadline outside the app and discard late results for a stalled frame.
+function watchKatStartup(frame){
+ setTimeout(()=>{
+  if(hostedFrame!==frame)return;
+  const doc=frame.contentDocument;
+  const splash=doc?.getElementById('startup');
+  if(!splash || splash.hidden || splash.getAttribute('role')==='alert')return;
+  const panel=document.createElement('main'), notice=document.createElement('p'), retry=document.createElement('button');
+  panel.id='katHostedFrame';panel.setAttribute('role','alert');
+  const spanish=(doc.documentElement.lang||navigator.language).startsWith('es');
+  notice.textContent=spanish?'KAT Cleaning no pudo iniciar. Vuelve a cargar la página.':'KAT Cleaning could not start. Reload this page.';
+  retry.type='button';retry.textContent=spanish?'Reintentar':'Retry';retry.onclick=()=>location.reload();
+  panel.append(notice,retry);
+  frame.replaceWith(panel);hostedFrame=panel;retry.focus();
+ },20000);
+}
 function showHosted(html,kind,role=''){
  closeHosted();
  if(typeof html!=='string'||!html.startsWith('<!doctype html>'))throw Error('Frontend unavailable');
@@ -526,7 +543,9 @@ function showHosted(html,kind,role=''){
  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
  // The KAT frontend is served by the authenticated backend as static markup.
  // Its inline scripts are restricted by the build-time CSP hashes.
- hostedFrame=frame;document.body.classList.add('hosted');frame.srcdoc=html;document.body.append(frame);
+ hostedFrame=frame;document.body.classList.add('hosted');frame.srcdoc=html;
+ if(kind==='admin')watchKatStartup(frame);
+ document.body.append(frame);
  document.title='KAT Cleaning';
 }
 async function hostedAdminRequest(method,args){
