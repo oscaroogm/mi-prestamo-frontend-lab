@@ -1,0 +1,25 @@
+{
+  "name": "KAT Cleaning",
+  "short_name": "KAT Cleaning",
+  "id": "/mi-prestamo-frontend-lab/kat-cleaning.html",
+  "start_url": "/mi-prestamo-frontend-lab/kat-cleaning.html",
+  "scope": "/mi-prestamo-frontend-lab/kat-cleaning.html",
+  "display": "standalone",
+  "theme_color": "#16495c",
+  "background_color": "#16495c",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "kat-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kat-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
